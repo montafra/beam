@@ -1,0 +1,3 @@
+• Neuer Bereich „Statistiken“: Wische auf dem Startbildschirm nach oben, um Diagramme und Details zu sehen
+• Neue Einstellungsseite zum Anpassen des Startbildschirms hinzugefügt
+• Längere Texte scrollen jetzt in Zeilen mit mehreren Schaltflächen

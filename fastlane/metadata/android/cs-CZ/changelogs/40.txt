@@ -1,0 +1,3 @@
+• Nová sekce Statistiky: přejetím nahoru z domovské obrazovky zobrazíte grafy a podrobnosti
+• Přidána nová stránka nastavení pro přizpůsobení domovské obrazovky
+• Delší texty se nyní v řadách s více tlačítky posouvají

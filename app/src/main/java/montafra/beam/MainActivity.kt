@@ -25,6 +25,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalView
 import montafra.beam.ui.AlarmsSettingsScreen
 import montafra.beam.ui.ColorPickerScreen
+import montafra.beam.ui.HomeSettingsScreen
 import montafra.beam.ui.LanguageSettingsScreen
 import montafra.beam.ui.LocalSilentHaptics
 import montafra.beam.ui.LocalSoundEnabled
@@ -59,6 +60,11 @@ const val alarmTempDefaultThreshold = 40
 const val alarmRepeatDefaultMin = 15
 const val settingsName = "settings"
 const val settingsUpdateInd = "$namespace.settings-update-ind"
+// Sent by StatusService after each write to the history file, so an open statistics sheet can
+// read the new tail instead of polling.
+const val historyUpdatedInd = "$namespace.history-updated-ind"
+// Asks StatusService, the history file's only writer, to delete it.
+const val historyClearReq = "$namespace.history-clear-req"
 
 val LocalHapticsEnabled = staticCompositionLocalOf { true }
 
@@ -197,6 +203,7 @@ class MainActivity : ComponentActivity() {
                         "settings" -> SettingsScreen(navController)
                         "settings/theme" -> ThemeSettingsScreen(navController)
                         "settings/theme/color" -> ColorPickerScreen(navController)
+                        "settings/theme/home" -> HomeSettingsScreen(navController)
                         "settings/language" -> LanguageSettingsScreen(navController)
                         "settings/notification" -> NotificationSettingsScreen(navController)
                         "settings/alarms" -> AlarmsSettingsScreen(navController)

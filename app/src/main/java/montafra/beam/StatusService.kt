@@ -64,6 +64,9 @@ class StatusService : Service() {
     }
 
     private lateinit var battery: Battery
+    // Battery history for the home screen's statistics page. Created in init(), once the base
+    // context is attached.
+    private lateinit var history: HistoryRecorder
     /**
      * Screen-time and alarm bookkeeping, read and written only from :batteryStatus. MODE_PRIVATE
      * is correct for a single-process file: the in-memory map is the only copy, so there is
@@ -127,6 +130,7 @@ class StatusService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 batteryDataReq -> updateData()
+                historyClearReq -> history.clear()
                 settingsUpdateInd -> {
                     loadSettings()
                     update()
@@ -134,11 +138,15 @@ class StatusService : Service() {
                 Intent.ACTION_BATTERY_CHANGED -> {
                     // Driven by the OS even while the screen is off (the PeriodicTask is
                     // paused then), so alarms still fire. Only refresh the snapshot + check
-                    // thresholds here; the status notification is left untouched. Skipped
-                    // entirely when no alarm is enabled, so non-users don't wake on every change.
-                    if (alarms.any { it.enabled }) {
+                    // thresholds here; the status notification is left untouched. It is also the
+                    // only source of screen-off history, which is rate-limited by the recorder.
+                    // Skipped entirely when neither needs it, so a broadcast costs no snapshot.
+                    // With the screen on, the poll loop already samples history.
+                    val historyDue = !isInteractive() && history.offSampleDue()
+                    if (alarms.any { it.enabled } || historyDue) {
                         snapshot = battery.snapshot()
                         checkAlarms()
+                        if (historyDue) history.onScreenOffSample(snapshot)
                     }
                 }
                 Intent.ACTION_POWER_CONNECTED -> {
@@ -155,6 +163,7 @@ class StatusService : Service() {
                     update()
                 }
                 Intent.ACTION_SCREEN_OFF -> {
+                    history.flush()
                     closeScreenOnPeriod()
                     persistScreenTime()
                     task.stop()
@@ -177,6 +186,7 @@ class StatusService : Service() {
                 // it away wholesale. Closing it here keeps the pre-shutdown on-time. The write has
                 // to block: apply() may not get to run before the process goes.
                 Intent.ACTION_SHUTDOWN -> {
+                    history.flush()
                     closeScreenOnPeriod()
                     persistScreenTime(sync = true)
                 }
@@ -209,6 +219,9 @@ class StatusService : Service() {
             a.repeat = settings.getBoolean("${a.prefix}Repeat", false)
         }
         alarmRepeatIntervalMs = settings.getInt("alarmRepeatIntervalMin", alarmRepeatDefaultMin) * 60_000L
+        // Shrinking it compacts the file straight away.
+        history.retentionMs = settings.getInt("historyDays", historyDefaultDays)
+            .coerceIn(historyDayOptions.first(), historyDayOptions.last()) * 86_400_000L
     }
 
     /** Rebuilds [localizedResources] if the in-app language changed; true when it did. */
@@ -306,6 +319,10 @@ class StatusService : Service() {
         val km = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
         return pm.isInteractive && !km.isKeyguardLocked
     }
+
+    /** Whether the display is on, keyguard or not: what history's screen-on/off split means. */
+    private fun isInteractive(): Boolean =
+        (getSystemService(Context.POWER_SERVICE) as PowerManager).isInteractive
 
     private fun bootBase() = System.currentTimeMillis() - SystemClock.elapsedRealtime()
 
@@ -446,6 +463,7 @@ class StatusService : Service() {
 
         battery = Battery(applicationContext)
         snapshot = battery.snapshot()
+        history = HistoryRecorder(applicationContext)
         // Before the channels, so the alarm channel is named in the picked language from the start.
         applyAppLanguage(getSharedPreferences(settingsName, MODE_MULTI_PROCESS))
 
@@ -476,6 +494,7 @@ class StatusService : Service() {
             IntentFilter().apply {
                 addAction(batteryDataReq)
                 addAction(settingsUpdateInd)
+                addAction(historyClearReq)
                 addAction(Intent.ACTION_BATTERY_CHANGED)
                 addAction(Intent.ACTION_POWER_CONNECTED)
                 addAction(Intent.ACTION_POWER_DISCONNECTED)
@@ -507,6 +526,8 @@ class StatusService : Service() {
         init()
         loadSettings()
         restoreServiceState()
+        // Drops what aged out while the service was down, and cuts off a record a crash tore.
+        history.compact()
         task.start()
     }
 
@@ -531,7 +552,10 @@ class StatusService : Service() {
     override fun onDestroy() {
         debug("onDestroy()")
         task.stop()
-        if (initialized) unregisterReceiver(msgReceiver)
+        if (initialized) {
+            history.flush()
+            unregisterReceiver(msgReceiver)
+        }
         super.onDestroy()
     }
 
@@ -681,6 +705,9 @@ class StatusService : Service() {
         reconcileScreenTime()
         if (notificationEnabled) noteMgr.notify(noteId, buildNotification())
         checkAlarms()
+        // Mostly a poll tick with the screen on, but settings and plug broadcasts land here too,
+        // and those can arrive with it off.
+        history.onUpdate(snapshot, isInteractive())
         updateData()
     }
 

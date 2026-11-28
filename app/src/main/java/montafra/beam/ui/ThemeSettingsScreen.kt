@@ -33,6 +33,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -91,11 +93,8 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
     var autoColor by remember { mutableStateOf(prefs.themeColorIsAuto()) }
     var customColorValue by remember { mutableIntStateOf(prefs.customSeed()) }
     var colorStyle by remember { mutableStateOf(ColorStyle.forKey(prefs.getString("themeColorStyle", null))) }
-    var heroBacklight by remember { mutableStateOf(prefs.getBoolean("heroBacklight", true)) }
-    var showChargeLevel by remember { mutableStateOf(prefs.getBoolean("showChargeLevel", true)) }
     var hapticsEnabled by remember { mutableStateOf(prefs.getBoolean("hapticsEnabled", true)) }
     var soundEnabled by remember { mutableStateOf(prefs.getBoolean("soundEnabled", true)) }
-    var keepScreenOn by remember { mutableStateOf(prefs.getBoolean("keepScreenOn", false)) }
     var fontFamily by remember {
         // Normalise retired keys (e.g. "dm_sans") so the picker highlights the font actually in use.
         val stored = prefs.getString("fontFamily", defaultFontKey) ?: defaultFontKey
@@ -129,7 +128,7 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                                 applyNightMode(themeMode)
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, modeOptions.size),
-                            label = { Text(label) },
+                            label = { SegmentedLabel(label) },
                         )
                     }
                 }
@@ -164,7 +163,7 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                                 }
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, colorOptions.size),
-                            label = { Text(label) },
+                            label = { SegmentedLabel(label) },
                         )
                     }
                 }
@@ -327,7 +326,7 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                                         prefs.edit().putString("cardSpacing", option.key).commit()
                                     },
                                     shape = SegmentedButtonDefaults.itemShape(i, CardSpacing.entries.size),
-                                    label = { Text(stringResource(option.labelRes)) },
+                                    label = { SegmentedLabel(stringResource(option.labelRes)) },
                                 )
                             }
                         }
@@ -362,46 +361,30 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                 }
             }
             item {
-                SubLabel(stringResource(R.string.home))
-                Spacer(Modifier.height(8.dp))
-                BeamCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = cardShapeTop(),
-                ) {
-                    ToggleSettingRow(
-                        title = stringResource(R.string.heroBacklight),
-                        description = stringResource(R.string.heroBacklightDesc),
-                        checked = heroBacklight,
-                        onCheckedChange = {
-                            heroBacklight = it
-                            prefs.edit().putBoolean("heroBacklight", it).commit()
+                // The home screen's own page: hero, statistics cards and history.
+                BeamCard(modifier = Modifier.fillMaxWidth(), shape = cardShapeSingle()) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.home)) },
+                        supportingContent = { Text(stringResource(R.string.homeSettingsDesc)) },
+                        leadingContent = {
+                            Icon(
+                                painter = painterResource(R.drawable.ico_home),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(24.dp),
+                            )
                         },
-                    )
-                }
-                CardGap()
-                BeamCard(modifier = Modifier.fillMaxWidth(), shape = cardShapeMiddle()) {
-                    ToggleSettingRow(
-                        title = stringResource(R.string.chargeLevel),
-                        description = stringResource(R.string.heroChargeLevelDesc),
-                        checked = showChargeLevel,
-                        onCheckedChange = {
-                            showChargeLevel = it
-                            prefs.edit().putBoolean("showChargeLevel", it).commit()
+                        trailingContent = {
+                            Icon(
+                                painter = painterResource(R.drawable.ico_chevron_right),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
                         },
-                    )
-                }
-                CardGap()
-                BeamCard(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = cardShapeBottom(),
-                ) {
-                    ToggleSettingRow(
-                        title = stringResource(R.string.keepScreenOn),
-                        description = stringResource(R.string.keepScreenOnDesc),
-                        checked = keepScreenOn,
-                        onCheckedChange = {
-                            keepScreenOn = it
-                            prefs.edit().putBoolean("keepScreenOn", it).commit()
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            navController.navigate("settings/theme/home")
                         },
                     )
                 }

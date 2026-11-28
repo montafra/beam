@@ -1,0 +1,3 @@
+• Nova seção de Estatísticas: deslize para cima na tela inicial para acessar gráficos e detalhes
+• Adicionada uma nova página de configurações para personalizar a tela inicial
+• Textos mais longos agora rolam dentro das fileiras de botões múltiplos

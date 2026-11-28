@@ -47,3 +47,11 @@ fun fmtSeconds(seconds: Double?): String {
     mins %= 60
     return "${hrs}h ${mins}m ${secs}s"
 }
+
+/** A coarse duration for statistics: "2h 05m", or "45m" under an hour. */
+fun fmtDurationShort(ms: Long): String {
+    val totalMin = (ms.coerceAtLeast(0L) + 30_000L) / 60_000L
+    val h = totalMin / 60
+    val m = totalMin % 60
+    return if (h > 0) "%dh %02dm".format(Locale.ROOT, h, m) else "${m}m"
+}

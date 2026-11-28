@@ -145,4 +145,57 @@
     <string name="alarmHighText">Pengisian daya mencapai %1$d%%</string>
     <string name="alarmTempText">Suhu mencapai %1$d°C</string>
     <string name="alarmTempTextF">Suhu mencapai %1$d°F</string>
-</resources>      
+
+    <!-- statistics -->
+    <string name="stats">Statistik</string>
+    <string name="statsShow">Tampilkan statistik</string>
+    <string name="statsHide">Sembunyikan statistik</string>
+    <string name="statsCustomize">Sesuaikan statistik</string>
+    <string name="rangeHours">%1$dj</string>
+    <string name="rangeDays">%1$dh</string>
+    <string name="statsDrain">Pemakaian Baterai</string>
+    <string name="statsHealth">Kesehatan Baterai</string>
+    <string name="statsAverage">Rata-rata</string>
+    <string name="statsAvgDischarging">Rata-rata saat tidak mengisi daya</string>
+    <string name="statsMin">Min</string>
+    <string name="statsMax">Maks</string>
+    <string name="statsPeak">Puncak</string>
+    <string name="statsLowest">Terendah</string>
+    <string name="statsChargingPeak">Puncak pengisian</string>
+    <string name="statsScreenOn">Layar menyala</string>
+    <string name="statsScreenOff">Layar mati</string>
+    <string name="statsDrainRate">Laju pemakaian</string>
+    <string name="statsCharged">Terisi</string>
+    <string name="statsPerHour">%1$s%%/jam</string>
+    <string name="statsTimeLeft">Sekitar %1$s lagi</string>
+    <string name="statsNoData">Data belum cukup</string>
+    <string name="healthStatus">Kondisi</string>
+    <string name="healthGood">Baik</string>
+    <string name="healthOverheat">Terlalu panas</string>
+    <string name="healthDead">Rusak</string>
+    <string name="healthOverVoltage">Tegangan berlebih</string>
+    <string name="healthCold">Terlalu dingin</string>
+    <string name="healthFailure">Gagal</string>
+    <string name="healthUnknown">Tidak diketahui</string>
+    <string name="healthCycles">Siklus pengisian</string>
+    <string name="healthEstCapacity">Perkiraan kapasitas</string>
+    <string name="healthDesignCapacity">Kapasitas desain</string>
+    <string name="healthCapacity">Sisa kapasitas</string>
+    <string name="healthTechnology">Teknologi</string>
+    <string name="healthEstimateNote">Kapasitas diperkirakan dari penghitung muatan baterai dan bisa tidak akurat di beberapa perangkat.</string>
+    <string name="homeSettingsDesc">Hero, statistik, dan riwayat</string>
+    <string name="statsCards">Kartu Statistik</string>
+    <string name="statsHistory">Riwayat</string>
+    <string name="historyLength">Lama Riwayat</string>
+    <string name="historyLengthDesc">Berapa lama riwayat baterai disimpan</string>
+    <plurals name="historyDaysCount">
+        <item quantity="other">%d hari</item>
+    </plurals>
+    <string name="clearHistory">Hapus Riwayat</string>
+    <string name="clearHistoryDesc">Hapus semua riwayat baterai yang tercatat</string>
+    <string name="clearHistoryConfirm">Semua riwayat baterai yang tercatat akan dihapus. Tindakan ini tidak dapat diurungkan.</string>
+    <string name="delete">Hapus</string>
+    <string name="moveUp">Pindahkan ke atas</string>
+    <string name="moveDown">Pindahkan ke bawah</string>
+    <string name="historyNote">Riwayat dicatat di latar belakang selama notifikasi status aktif, dan setiap kali Beam dibuka.</string>
+</resources>
