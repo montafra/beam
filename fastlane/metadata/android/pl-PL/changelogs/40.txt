@@ -1,0 +1,3 @@
+• Nowa sekcja Statystyki: przesuń w górę na ekranie głównym, aby zobaczyć wykresy i szczegóły
+• Dodano nową stronę ustawień do dostosowywania ekranu głównego
+• Dłuższe teksty przewijają się teraz w rzędach z wieloma przyciskami

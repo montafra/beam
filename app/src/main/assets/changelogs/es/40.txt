@@ -1,0 +1,4 @@
+2.4
+• Nueva sección de Estadísticas: desliza hacia arriba desde el inicio para ver gráficos y detalles
+• Añadida una nueva página de ajustes para personalizar la pantalla de inicio
+• Los textos largos ahora se desplazan dentro de las filas de botones múltiples

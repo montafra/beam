@@ -1,0 +1,4 @@
+2.4
+• Introduced Statistics section: swipe up from home to access graphs and details
+• Added new Home Screen customization settings page
+• Longer strings now scroll inside multi button rows

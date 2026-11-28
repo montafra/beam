@@ -1,0 +1,4 @@
+2.4
+• Nouvelle section Statistiques : balayez vers le haut depuis l'accueil pour accéder aux graphiques et aux détails
+• Ajout d'une nouvelle page de paramètres pour personnaliser l'écran d'accueil
+• Les textes plus longs défilent désormais dans les rangées de boutons multiples

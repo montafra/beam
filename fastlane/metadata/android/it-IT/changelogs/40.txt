@@ -1,0 +1,3 @@
+• Introdotta la sezione Statistiche: scorri verso l'alto dalla home per accedere a grafici e dettagli
+• Aggiunta una nuova pagina di impostazioni per la personalizzazione della schermata home
+• Le stringhe più lunghe ora scorrono all'interno delle righe con più pulsanti

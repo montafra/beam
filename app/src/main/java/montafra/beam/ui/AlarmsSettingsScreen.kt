@@ -183,7 +183,7 @@ fun AlarmsSettingsScreen(navController: BeamNavController) {
                                 saveAlarms()
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, repeatLabels.size),
-                            label = { Text(label, maxLines = 1, style = MaterialTheme.typography.labelMedium) },
+                            label = { SegmentedLabel(label, style = MaterialTheme.typography.labelMedium) },
                         )
                     }
                 }

@@ -122,7 +122,7 @@ fun NotificationSettingsScreen(navController: BeamNavController) {
                                 }
                             },
                             shape = SegmentedButtonDefaults.itemShape(i, metricKeys.size),
-                            label = { Text(metricLabels[i]) },
+                            label = { SegmentedLabel(metricLabels[i]) },
                         )
                     }
                 }
@@ -143,7 +143,7 @@ fun NotificationSettingsScreen(navController: BeamNavController) {
                             },
                             enabled = notificationIndicator != key,
                             shape = SegmentedButtonDefaults.itemShape(i, metricKeys.size),
-                            label = { Text(metricLabels[i]) },
+                            label = { SegmentedLabel(metricLabels[i]) },
                         )
                     }
                 }

@@ -144,4 +144,57 @@
     <string name="alarmHighText">充电已达 %1$d%%</string>
     <string name="alarmTempText">温度已达 %1$d°C</string>
     <string name="alarmTempTextF">温度已达 %1$d°F</string>
+
+    <!-- statistics -->
+    <string name="stats">统计</string>
+    <string name="statsShow">显示统计</string>
+    <string name="statsHide">隐藏统计</string>
+    <string name="statsCustomize">自定义统计</string>
+    <string name="rangeHours">%1$d小时</string>
+    <string name="rangeDays">%1$d天</string>
+    <string name="statsDrain">耗电情况</string>
+    <string name="statsHealth">电池健康</string>
+    <string name="statsAverage">平均</string>
+    <string name="statsAvgDischarging">放电时平均</string>
+    <string name="statsMin">最低</string>
+    <string name="statsMax">最高</string>
+    <string name="statsPeak">峰值</string>
+    <string name="statsLowest">最低</string>
+    <string name="statsChargingPeak">充电峰值</string>
+    <string name="statsScreenOn">亮屏</string>
+    <string name="statsScreenOff">息屏</string>
+    <string name="statsDrainRate">耗电速度</string>
+    <string name="statsCharged">已充入</string>
+    <string name="statsPerHour">%1$s%%/小时</string>
+    <string name="statsTimeLeft">约剩 %1$s</string>
+    <string name="statsNoData">数据不足</string>
+    <string name="healthStatus">状态</string>
+    <string name="healthGood">良好</string>
+    <string name="healthOverheat">过热</string>
+    <string name="healthDead">损坏</string>
+    <string name="healthOverVoltage">过压</string>
+    <string name="healthCold">过冷</string>
+    <string name="healthFailure">故障</string>
+    <string name="healthUnknown">未知</string>
+    <string name="healthCycles">充电循环次数</string>
+    <string name="healthEstCapacity">估算容量</string>
+    <string name="healthDesignCapacity">设计容量</string>
+    <string name="healthCapacity">剩余容量</string>
+    <string name="healthTechnology">电池类型</string>
+    <string name="healthEstimateNote">容量根据电池电量计数器估算，在部分设备上可能不准确。</string>
+    <string name="homeSettingsDesc">英雄卡片、统计和历史</string>
+    <string name="statsCards">统计卡片</string>
+    <string name="statsHistory">历史</string>
+    <string name="historyLength">历史保留时长</string>
+    <string name="historyLengthDesc">电池历史的保留时间</string>
+    <plurals name="historyDaysCount">
+        <item quantity="other">%d 天</item>
+    </plurals>
+    <string name="clearHistory">清除历史</string>
+    <string name="clearHistoryDesc">删除所有已记录的电池历史</string>
+    <string name="clearHistoryConfirm">所有已记录的电池历史都将被删除。此操作无法撤消。</string>
+    <string name="delete">删除</string>
+    <string name="moveUp">上移</string>
+    <string name="moveDown">下移</string>
+    <string name="historyNote">状态通知开启时以及 Beam 打开时，会在后台记录历史。</string>
 </resources>

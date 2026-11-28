@@ -1,5 +1,6 @@
 package montafra.beam.ui
 
+import androidx.activity.compose.PredictiveBackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
@@ -47,6 +48,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,6 +70,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -76,6 +79,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
@@ -96,6 +100,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -105,6 +110,7 @@ import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
@@ -364,7 +370,49 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
         }
     }
 
-    Box(Modifier.fillMaxSize().background(background)) {
+    // The statistics page below home. One nested-scroll connection on the root sees both lists'
+    // drags, so a swipe anywhere on home reaches it (see StatsRevealConnection). Home's list is
+    // hoisted for it: the chevron runs home to its end before moving the pages, and a return
+    // from statistics brings it back to its top.
+    val homeList = rememberLazyListState()
+    val reveal = rememberStatsRevealState(homeList)
+    val revealConnection = remember(reveal) { StatsRevealConnection(reveal) }
+    // Scrolled off the screen: the hero glow is drawn for nobody, so it stops.
+    val sheetCovers by remember(reveal) { derivedStateOf { reveal.progress == 1f } }
+    // Back from statistics, home starts again from its top. Only once the pages have settled on
+    // home: while they move, home has to stay at its end, the slot under its last card being the
+    // chevron's (see StatsSheet), or its cards would run behind the chevron and statistics.
+    LaunchedEffect(reveal, homeList) {
+        var away = reveal.targetOpen   // restored open after a rotation
+        snapshotFlow { reveal.targetOpen to (reveal.progress == 0f) }.collect { (open, atHome) ->
+            if (open) {
+                away = true
+            } else if (atHome && away) {
+                away = false
+                // Its own coroutine: a touch on home interrupts the glide, which must not end
+                // this collector with it.
+                launch { homeList.animateScrollToItem(0) }
+            }
+        }
+    }
+    // Not while another screen is on top: during the push to settings this screen is still
+    // composed, and its handler would otherwise win the back press over the nav host's.
+    PredictiveBackHandler(enabled = reveal.targetOpen && !navController.canPop) { events ->
+        try {
+            events.collect { reveal.backPreview(it.progress) }
+            reveal.close()
+        } catch (e: CancellationException) {
+            reveal.open()
+            throw e
+        }
+    }
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .background(background)
+            .nestedScroll(revealConnection)
+    ) {
         if (!isOled) {
             Canvas(Modifier.fillMaxSize()) {
                 drawRect(brush = grainBrush, alpha = 22f / 255f)
@@ -400,7 +448,13 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
         }
 
         Scaffold(
-            modifier = Modifier,
+            // Home scrolls up as the chevron and the statistics page come up beneath it, all by
+            // the same distance, as one page between two stops (see StatsSheet). Read at draw
+            // time, so the move never recomposes home. The grain and surge layers above stay put
+            // as the shared background.
+            modifier = Modifier.graphicsLayer {
+                translationY = -reveal.progress * reveal.travelPx
+            },
             containerColor = Color.Transparent,
             // safeDrawing rather than the systemBars default: it also covers the display cutout,
             // which sits on a long edge in landscape and would otherwise clip the cards.
@@ -462,6 +516,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
             // cards stretched across the whole display. The top bar stays full width.
             Box(Modifier.fillMaxSize()) {
                 LazyColumn(
+                    state = homeList,
                     // Top inset stays layout padding (the TopAppBar is transparent, content must not
                     // slide under it); the nav-bar inset goes into contentPadding so cards scroll
                     // beneath the gesture pill instead of stopping above it.
@@ -477,7 +532,9 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
                         // cutout; they are zero in portrait, so this stays the plain 16.dp.
                         start = 16.dp + padding.calculateStartPadding(layoutDirection),
                         end = 16.dp + padding.calculateEndPadding(layoutDirection),
-                        bottom = padding.calculateBottomPadding(),
+                        // Plus the statistics handle, which sits on top of the nav-bar inset, so
+                        // the last card scrolls clear of the chevron.
+                        bottom = padding.calculateBottomPadding() + StatsHandleHeight,
                     ),
                     verticalArrangement = Arrangement.spacedBy(LocalCardSpacing.current.homeGroup),
                 ) {
@@ -495,7 +552,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
                                     renderEffect = BlurEffect(40f, 40f, TileMode.Decal)
                                 } else m
                             }
-                            if (heroBacklight.value) Canvas(glowMod) {
+                            if (heroBacklight.value && !sheetCovers) Canvas(glowMod) {
                                 val w = size.width
                                 val h = size.height
                                 val a = (p1 - 0.5f) * 2f   // -1..1 waves
@@ -602,6 +659,8 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
                 }
             }
         }
+
+        StatsSheet(reveal, navController)
     }
 
     if (showChangelog) {
