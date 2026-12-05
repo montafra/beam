@@ -1,0 +1,3 @@
+• Corrigido o foco duplicado nas linhas de preferências que contêm interruptores, obrigado a @AnaFerreira015
+• Melhorias na interface
+• A unidade selecionada em "Ícone de notificação" agora aparece esmaecida em "Entradas de notificação"

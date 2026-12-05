@@ -1,0 +1,4 @@
+2.5
+• Naprawiono podwójny fokus w wierszach ustawień zawierających przełączniki, dzięki @AnaFerreira015
+• Ulepszenia interfejsu
+• Jednostka wybrana w „Ikona powiadomienia” jest teraz wyszarzona w „Pozycje powiadomienia”

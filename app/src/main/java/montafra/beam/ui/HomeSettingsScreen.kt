@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -46,6 +47,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -338,12 +340,12 @@ private fun StatsCardOrderList(layout: StatsLayout, onChange: (StatsLayout) -> U
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(OrderRowHeight)
-                            .clickable {
+                            .toggleable(value = visible, role = Role.Switch) {
                                 // A long press that started a drag (even one that never moved) ends
                                 // in a release this sees before the drag does; that is not a tap.
-                                if (dragging != null) return@clickable
+                                if (dragging != null) return@toggleable
                                 tapHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                currentOnChange(current.withVisible(card, !visible))
+                                currentOnChange(current.withVisible(card, it))
                             }
                             .padding(end = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -376,10 +378,7 @@ private fun StatsCardOrderList(layout: StatsLayout, onChange: (StatsLayout) -> U
                         )
                         Switch(
                             checked = visible,
-                            onCheckedChange = {
-                                tapHaptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                currentOnChange(current.withVisible(card, it))
-                            },
+                            onCheckedChange = null,
                         )
                     }
                 }

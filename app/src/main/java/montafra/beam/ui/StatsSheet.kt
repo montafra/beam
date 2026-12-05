@@ -3,6 +3,7 @@ package montafra.beam.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
@@ -40,6 +41,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
@@ -50,17 +52,21 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
@@ -322,21 +328,39 @@ fun StatsSheet(
         val travel = (restY - topInset).coerceAtLeast(1).toFloat()
         if (state.travelPx != travel) state.travelPx = travel
         val shown by remember(state) { derivedStateOf { state.progress > 0f } }
+        // The statistics list scrolled down tucks the chevron away and any scroll back up brings
+        // it back. Only while statistics is settled open: any move of the pages shows it again.
+        var tucked by remember { mutableStateOf(false) }
+        val chevronHidden by remember(state) { derivedStateOf { tucked && state.progress == 1f } }
 
-        // Statistics starts right under the chevron and, once open, ends at the screen's foot.
+        // Statistics starts a status bar's height above the chevron's slot, so once open it runs
+        // from the screen's top to its foot, edge to edge. Its list is padded clear of the status
+        // bar and the slot, so it opens with the chevron over empty space, and scrolled cards pass
+        // beneath both, as home's do at its foot. The band above the slot is home's tail while the
+        // pages move, so it is only let through in proportion to how far statistics is open.
         Column(
             Modifier
                 .fillMaxWidth()
-                .height(with(density) { (screenHeight - topInset - handlePx).toDp() })
-                .offset { IntOffset(0, (restY + handlePx - state.progress * travel).roundToInt()) },
+                .height(with(density) { screenHeight.toDp() })
+                .offset { IntOffset(0, (restY - topInset - state.progress * travel).roundToInt()) }
+                .drawWithContent {
+                    clipRect(top = topInset * (1f - state.progress)) {
+                        this@drawWithContent.drawContent()
+                    }
+                },
         ) {
             if (shown) {
-                StatsContent(navController = navController, modifier = Modifier.weight(1f))
+                StatsContent(
+                    navController = navController,
+                    onTuck = { tucked = it },
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
 
         RevealHandle(
             state = state,
+            hidden = chevronHidden,
             modifier = Modifier.offset {
                 IntOffset(0, (restY - state.progress * travel).roundToInt())
             },
@@ -345,9 +369,11 @@ fun StatsSheet(
 }
 
 @Composable
-private fun RevealHandle(state: StatsRevealState, modifier: Modifier = Modifier) {
+private fun RevealHandle(state: StatsRevealState, hidden: Boolean, modifier: Modifier = Modifier) {
     val haptic = LocalTapHaptics.current
     val draggable = rememberDraggableState { state.dragHandle(it) }
+    // Tucked away: faded out and lifted a little towards the status bar.
+    val tuck by animateFloatAsState(if (hidden) 1f else 0f, tween(180), label = "chevronTuck")
     // A small nudge each time home appears on its own, hinting that it pulls up.
     val bob = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
@@ -363,14 +389,17 @@ private fun RevealHandle(state: StatsRevealState, modifier: Modifier = Modifier)
         modifier
             .fillMaxWidth()
             .height(StatsHandleHeight)
+            // Hidden, the strip lets touches through to the statistics list beneath it.
             .draggable(
                 state = draggable,
                 orientation = Orientation.Vertical,
+                enabled = !hidden,
                 onDragStopped = { velocity -> state.release(velocity) },
             )
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
+                enabled = !hidden,
             ) {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 state.toggle()
@@ -386,7 +415,8 @@ private fun RevealHandle(state: StatsRevealState, modifier: Modifier = Modifier)
                 .graphicsLayer {
                     // ">" turned to "^" at rest, through ">" again to "v" when open.
                     rotationZ = -90f + 180f * state.progress
-                    translationY = bob.value.dp.toPx()
+                    translationY = bob.value.dp.toPx() - tuck * 12.dp.toPx()
+                    alpha = 1f - tuck
                 },
         )
     }
@@ -431,7 +461,7 @@ private enum class StatsRange(val key: String, val hours: Int) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun StatsContent(navController: BeamNavController, modifier: Modifier) {
+private fun StatsContent(navController: BeamNavController, onTuck: (Boolean) -> Unit, modifier: Modifier) {
     val vm: StatsViewModel = viewModel()
     val history by vm.history.collectAsState()
     val health by vm.health.collectAsState()
@@ -474,7 +504,21 @@ private fun StatsContent(navController: BeamNavController, modifier: Modifier) {
     // No list-wide spacing: the header and the range selector keep home's loose gap between
     // groups, while the cards stack tightly into one group like home's metric cards.
     val groupGap = LocalCardSpacing.current.homeGroup
-    Box(modifier.fillMaxSize()) {
+    // Which way the list itself scrolls, by what it consumed: down tucks the chevron away, up
+    // brings it back. Drags that move the pages are taken by MainScreen's connection before the
+    // list sees them, so they consume nothing here and leave the chevron as it is.
+    val currentOnTuck by rememberUpdatedState(onTuck)
+    val tuckConnection = remember {
+        object : NestedScrollConnection {
+            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+                if (consumed.y < 0f) currentOnTuck(true) else if (consumed.y > 0f) currentOnTuck(false)
+                return Offset.Zero
+            }
+        }
+    }
+    // Gone with the list's scroll: the next open starts at the top, chevron shown.
+    DisposableEffect(Unit) { onDispose { currentOnTuck(false) } }
+    Box(modifier.fillMaxSize().nestedScroll(tuckConnection)) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxHeight()
@@ -483,6 +527,8 @@ private fun StatsContent(navController: BeamNavController, modifier: Modifier) {
             contentPadding = PaddingValues(
                 start = 16.dp + insets.calculateStartPadding(layoutDirection),
                 end = 16.dp + insets.calculateEndPadding(layoutDirection),
+                // The status bar and the chevron's slot, which the list runs beneath (see StatsSheet).
+                top = insets.calculateTopPadding() + StatsHandleHeight,
                 bottom = 16.dp + insets.calculateBottomPadding(),
             ),
         ) {

@@ -375,6 +375,9 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
     // hoisted for it: the chevron runs home to its end before moving the pages, and a return
     // from statistics brings it back to its top.
     val homeList = rememberLazyListState()
+    // A press-hold on the hero owns its touch until the finger lifts: home's list is switched off
+    // for it, so that drag can neither scroll home nor reach the pages through the connection.
+    var heroHolding by remember { mutableStateOf(false) }
     val reveal = rememberStatsRevealState(homeList)
     val revealConnection = remember(reveal) { StatsRevealConnection(reveal) }
     // Scrolled off the screen: the hero glow is drawn for nobody, so it stops.
@@ -517,6 +520,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
             Box(Modifier.fillMaxSize()) {
                 LazyColumn(
                     state = homeList,
+                    userScrollEnabled = !heroHolding,
                     // Top inset stays layout padding (the TopAppBar is transparent, content must not
                     // slide under it); the nav-bar inset goes into contentPadding so cards scroll
                     // beneath the gesture pill instead of stopping above it.
@@ -613,7 +617,11 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
                                     radius = coreR, center = Offset(cx, cy),
                                 )
                             }
-                            HeroCard(data, showChargeLevel.value, fontKey.value, boltShown, onPop = flareHero) {
+                            HeroCard(
+                                data, showChargeLevel.value, fontKey.value, boltShown,
+                                onPop = flareHero,
+                                onHoldingChange = { heroHolding = it },
+                            ) {
                                 cardKicks[0].value
                             }
                         }
@@ -777,6 +785,7 @@ private fun HeroCard(
     fontKey: String,
     boltVisible: Boolean,
     onPop: () -> Unit,
+    onHoldingChange: (Boolean) -> Unit,
     boltKick: () -> Float,
 ) {
     val context = LocalContext.current
@@ -786,8 +795,9 @@ private fun HeroCard(
     val scope = rememberCoroutineScope()
     val primary = MaterialTheme.colorScheme.primary
     val onSurface = MaterialTheme.colorScheme.onSurface
-    // The pointer handler below is keyed on Unit, so it must read the latest callback.
+    // The pointer handler below is keyed on Unit, so it must read the latest callbacks.
     val currentOnPop by rememberUpdatedState(onPop)
+    val currentOnHoldingChange by rememberUpdatedState(onHoldingChange)
 
     val restWeight = heroRestWeight.toFloat()
     val scaleAnim = remember { Animatable(1f) }
@@ -1051,45 +1061,76 @@ private fun HeroCard(
                             val longPressJob = scope.launch {
                                 delay(longPressTimeout)
                                 holdActive = true
+                                // From here the touch is the hero's until the finger lifts: home's
+                                // list is switched off, so the drag can't scroll it or move the pages.
+                                currentOnHoldingChange(true)
                             }
-                            while (true) {
-                                val event = awaitPointerEvent()
-                                val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                                if (!change.pressed) break
-                                // Card bounds in this Box's coordinate space; if the layout
-                                // isn't resolved yet, err on keeping the gesture alive.
-                                val inCard = run {
-                                    val card = cardCoords?.takeIf { it.isAttached } ?: return@run true
-                                    val box = heroBoxCoords?.takeIf { it.isAttached } ?: return@run true
-                                    box.localBoundingBoxOf(card, clipBounds = false)
-                                        .contains(change.position)
+                            try {
+                                var lifted = false
+                                while (true) {
+                                    val event = awaitPointerEvent()
+                                    val change = event.changes.firstOrNull { it.id == down.id }
+                                    if (change == null || !change.pressed) {
+                                        lifted = true
+                                        break
+                                    }
+                                    // Card bounds in this Box's coordinate space; if the layout
+                                    // isn't resolved yet, err on keeping the gesture alive.
+                                    val inCard = run {
+                                        val card = cardCoords?.takeIf { it.isAttached } ?: return@run true
+                                        val box = heroBoxCoords?.takeIf { it.isAttached } ?: return@run true
+                                        box.localBoundingBoxOf(card, clipBounds = false)
+                                            .contains(change.position)
+                                    }
+                                    if (!inCard) break
+                                    if (holdActive) {
+                                        // The lock on home's list (onHoldingChange) is what keeps the
+                                        // drag from scrolling home or moving the pages; consuming
+                                        // keeps it from anything else listening.
+                                        change.consume()
+                                    } else if (
+                                        change.isConsumed ||
+                                        (change.position - down.position).getDistance() >
+                                        viewConfiguration.touchSlop
+                                    ) {
+                                        // Moved before the hold began: a scroll, not a press. The
+                                        // list sees this event only after us, so checking for its
+                                        // consumption alone would let a slow scroll turn into a hold.
+                                        break
+                                    }
                                 }
-                                if (!inCard) break
-                                if (holdActive) {
-                                    // Own the gesture during a hold so the list doesn't scroll.
-                                    change.consume()
-                                } else if (change.isConsumed) {
-                                    // A scroll container stole the gesture before the hold began.
-                                    break
+                                val held = holdActive
+                                longPressJob.cancel()
+                                holdActive = false
+                                if (!isStreak) {
+                                    scope.launch {
+                                        tapWeight.animateTo(
+                                            restWeight,
+                                            spring(stiffness = 500f, dampingRatio = 0.4f),
+                                        )
+                                    }
                                 }
-                            }
-                            longPressJob.cancel()
-                            holdActive = false
-                            if (!isStreak) {
-                                scope.launch {
-                                    tapWeight.animateTo(
-                                        restWeight,
-                                        spring(stiffness = 500f, dampingRatio = 0.4f),
-                                    )
+                                // Stays pumped while taps keep coming (or the finger is down), and
+                                // lets the air out once they stop.
+                                if (streak.level > 0) {
+                                    streak.deflateJob = scope.launch {
+                                        delay(PumpIdleMs)
+                                        deflate()
+                                    }
                                 }
-                            }
-                            // Stays pumped while taps keep coming (or the finger is down), and
-                            // lets the air out once they stop.
-                            if (streak.level > 0) {
-                                streak.deflateJob = scope.launch {
-                                    delay(PumpIdleMs)
-                                    deflate()
+                                if (held && !lifted) {
+                                    // Off the card the effect has let go, but the touch stays the
+                                    // hero's until it lifts, so the rest of the drag does nothing.
+                                    do {
+                                        val event = awaitPointerEvent()
+                                        event.changes.forEach { it.consume() }
+                                    } while (event.changes.any { it.pressed })
                                 }
+                            } finally {
+                                // Also on a cancelled gesture, so home's list is never left locked
+                                // and the hold can't start after its touch is gone.
+                                longPressJob.cancel()
+                                currentOnHoldingChange(false)
                             }
                         }
                     }

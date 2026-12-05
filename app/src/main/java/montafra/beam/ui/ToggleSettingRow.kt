@@ -1,6 +1,5 @@
 package montafra.beam.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -9,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 
 /**
@@ -27,8 +28,9 @@ import androidx.compose.ui.unit.dp
  * Material3's [androidx.compose.material3.ListItem] top-aligns its leading/trailing content
  * as soon as it treats the item as "three-line" — which happens the moment the supporting
  * text spans two lines — so the Switch drifts to the top on longer descriptions. This row
- * uses an explicit [Alignment.CenterVertically] instead. The whole row is clickable and
- * toggles the switch, matching the previous `ListItem` behaviour.
+ * uses an explicit [Alignment.CenterVertically] instead. The whole row is one toggleable
+ * node with [Role.Switch], and the [Switch] only draws the state: TalkBack and the keyboard
+ * stop once per row, which is read out as title, description and on/off together.
  *
  * @param onHaptic optional custom haptic; defaults to [HapticFeedbackType.TextHandleMove].
  */
@@ -52,7 +54,7 @@ fun ToggleSettingRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clickable { toggle(!checked) }
+            .toggleable(value = checked, role = Role.Switch, onValueChange = { toggle(it) })
             .heightIn(min = 72.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -78,7 +80,7 @@ fun ToggleSettingRow(
         }
         Switch(
             checked = checked,
-            onCheckedChange = { toggle(it) },
+            onCheckedChange = null,
             modifier = Modifier.padding(start = 16.dp),
         )
     }

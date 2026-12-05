@@ -1,0 +1,4 @@
+2.5
+• Risolto il doppio focus sulle righe delle preferenze che contengono interruttori, grazie a @AnaFerreira015
+• Miglioramenti all'interfaccia
+• L'unità selezionata in "Icona della notifica" ora appare disattivata in "Voci della notifica"

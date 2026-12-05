@@ -1,0 +1,4 @@
+2.5
+• Fixed duplicate focus on preference rows containing switches, thanks to @AnaFerreira015
+• UI improvements
+• Unit selected in "Notification Icon" is now grayed out in "Notification entries"

@@ -1,0 +1,4 @@
+2.5
+• Corregido el doble foco en las filas de preferencias que contienen interruptores, gracias a @AnaFerreira015
+• Mejoras en la interfaz
+• La unidad seleccionada en «Icono de notificación» ahora aparece atenuada en «Entradas de notificación»

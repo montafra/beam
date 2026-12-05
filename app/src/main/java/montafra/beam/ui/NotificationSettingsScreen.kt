@@ -129,6 +129,12 @@ fun NotificationSettingsScreen(navController: BeamNavController) {
                 Spacer(Modifier.height(LocalCardSpacing.current.group))
                 SubLabel(stringResource(R.string.statusBarIndicator))
                 Spacer(Modifier.height(8.dp))
+                // The unit taken by the icon is disabled here and always unchecked, but M3's
+                // disabled-unchecked label is full onSurface, so it looked selectable; fade it
+                // like any other disabled control.
+                val entryColors = SegmentedButtonDefaults.colors(
+                    disabledInactiveContentColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.38f),
+                )
                 MultiChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                     metricKeys.forEachIndexed { i, key ->
                         SegmentedButton(
@@ -142,6 +148,7 @@ fun NotificationSettingsScreen(navController: BeamNavController) {
                                 saveIndicatorEntries()
                             },
                             enabled = notificationIndicator != key,
+                            colors = entryColors,
                             shape = SegmentedButtonDefaults.itemShape(i, metricKeys.size),
                             label = { SegmentedLabel(metricLabels[i]) },
                         )
