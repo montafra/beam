@@ -1,0 +1,3 @@
+• Opraveno dvojité zaměření u řádků nastavení s přepínači, díky @AnaFerreira015
+• Vylepšení uživatelského rozhraní
+• Jednotka vybraná v „Ikona oznámení“ je nyní v „Položky oznámení“ zašedlá

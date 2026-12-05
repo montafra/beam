@@ -221,6 +221,35 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                 }
             }
             item {
+                // The home screen's own page: hero, statistics cards and history.
+                BeamCard(modifier = Modifier.fillMaxWidth(), shape = cardShapeSingle()) {
+                    ListItem(
+                        headlineContent = { Text(stringResource(R.string.home)) },
+                        supportingContent = { Text(stringResource(R.string.homeSettingsDesc)) },
+                        leadingContent = {
+                            Icon(
+                                painter = painterResource(R.drawable.ico_home),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        },
+                        trailingContent = {
+                            Icon(
+                                painter = painterResource(R.drawable.ico_chevron_right),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            navController.navigate("settings/theme/home")
+                        },
+                    )
+                }
+            }
+            item {
                 SubLabel(stringResource(R.string.customization))
                 Spacer(Modifier.height(8.dp))
                 val fontKeys = remember { listOf("default") + BeamFont.entries.map { it.key } }
@@ -356,35 +385,6 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                         onCheckedChange = {
                             soundEnabled = it
                             prefs.edit().putBoolean("soundEnabled", it).commit()
-                        },
-                    )
-                }
-            }
-            item {
-                // The home screen's own page: hero, statistics cards and history.
-                BeamCard(modifier = Modifier.fillMaxWidth(), shape = cardShapeSingle()) {
-                    ListItem(
-                        headlineContent = { Text(stringResource(R.string.home)) },
-                        supportingContent = { Text(stringResource(R.string.homeSettingsDesc)) },
-                        leadingContent = {
-                            Icon(
-                                painter = painterResource(R.drawable.ico_home),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(24.dp),
-                            )
-                        },
-                        trailingContent = {
-                            Icon(
-                                painter = painterResource(R.drawable.ico_chevron_right),
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        },
-                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            navController.navigate("settings/theme/home")
                         },
                     )
                 }

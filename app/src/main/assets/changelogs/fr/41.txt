@@ -1,0 +1,4 @@
+2.5
+• Correction du double focus sur les lignes de préférences contenant des interrupteurs, merci à @AnaFerreira015
+• Améliorations de l'interface
+• L'unité sélectionnée dans « Icône de notification » est désormais grisée dans « Entrées de notification »

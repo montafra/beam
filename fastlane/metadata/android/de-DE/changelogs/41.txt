@@ -1,0 +1,3 @@
+• Doppelter Fokus bei Einstellungszeilen mit Schaltern behoben, danke an @AnaFerreira015
+• Verbesserungen der Benutzeroberfläche
+• Die unter „Benachrichtigungssymbol“ gewählte Einheit wird jetzt unter „Benachrichtigungseinträge“ ausgegraut
