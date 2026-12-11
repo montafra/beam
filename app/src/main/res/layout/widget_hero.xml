@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The whole card is drawn by BeamHeroWidgetProvider into the ImageView. The placeholder is the
+     ImageView's src, not the root's background, so it goes away with the first bitmap instead of
+     showing through a translucent (outline-only) card. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_hero_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <ImageView
+        android:id="@+id/widget_hero_img"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="fitCenter"
+        android:src="@drawable/widget_hero_placeholder"
+        android:contentDescription="@string/widgetHeroLabel" />
+
+</FrameLayout>

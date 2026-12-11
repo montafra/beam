@@ -308,6 +308,7 @@ fun ThemeSettingsScreen(navController: BeamNavController) {
                                             fontFamily = key
                                             prefs.edit().putString("fontFamily", key).commit()
                                             montafra.beam.BeamTempWidgetProvider.requestUpdate(context)
+                                            montafra.beam.BeamHeroWidgetProvider.requestUpdate(context)
                                             // The notification icon is drawn in the :batteryStatus
                                             // process, which only re-reads settings on this.
                                             context.sendBroadcast(

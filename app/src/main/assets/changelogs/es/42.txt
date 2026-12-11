@@ -1,0 +1,8 @@
+2.6
+• Añadido un selector de unidad para la tarjeta hero en los ajustes de la pantalla de inicio
+• Añadido un nuevo widget con el aspecto de la tarjeta hero de la pantalla de inicio
+• El icono de la app ahora sigue el tema Material You del sistema (Android 12+)
+• «Novedades» ahora muestra cada actualización en su propia tarjeta desplegable, con la más reciente abierta
+• Añadida la fuente Geist Mono
+• Eliminada la fuente Ubuntu Sans Mono (pasa a JetBrains Mono)
+• La información de la app ahora muestra las licencias de código abierto

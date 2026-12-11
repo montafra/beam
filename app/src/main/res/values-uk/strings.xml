@@ -67,6 +67,9 @@
     <string name="languageDesc">Встановити мову застосунку</string>
     <string name="languageSystemDefault">Як у системі</string>
     <string name="changelog">Журнал змін</string>
+    <string name="openSourceLicenses">Ліцензії відкритого ПЗ</string>
+    <string name="licensesFonts">Шрифти</string>
+    <string name="licensesLibraries">Бібліотеки</string>
     <string name="issueTracker">Відстеження проблем</string>
     <string name="appDescription">Актуальні дані акумулятора, закріплені в рядку стану</string>
     <string name="interfaceSection">Інтерфейс</string>
@@ -80,6 +83,8 @@
     <string name="heroBacklight">Підсвічування герой-картки</string>
     <string name="heroBacklightDesc">Анімований ефект сяяння</string>
     <string name="heroChargeLevelDesc">Показувати рівень заряду</string>
+    <string name="heroUnit">Одиниця герой-картки</string>
+    <string name="heroUnitDesc">Значення на герой-картці</string>
     <string name="keepScreenOn">Не вимикати екран</string>
     <string name="keepScreenOnDesc">Запобігає вимкненню екрана</string>
     <string name="home">Головний екран</string>
@@ -97,10 +102,14 @@
     <string name="soundEnabled">Звуки дотику</string>
     <string name="soundEnabledDesc">Відтворювати клацання при дотику</string>
     <string name="whatsNew">Що нового</string>
+    <string name="changelogLatest">Остання</string>
+    <string name="changelogVersion">Версія %1$s</string>
     <string name="font">Шрифт</string>
     <string name="fontSystem">Системний</string>
     <string name="fontDesc">Шрифт, який використовується в усьому застосунку</string>
     <string name="widgetTempLabel">Температура акумулятора</string>
+    <string name="widgetHeroLabel">Головна картка</string>
+    <string name="widgetHeroDesc">Поточне значення на головній картці, у вашій темі</string>
     <string name="versionLicenseLinks">Версія, ліцензія та посилання</string>
     <string name="screenTime">Час увімкненого екрана</string>
     <string name="screenTimeFormat">%1$s (%2$d%%)</string>

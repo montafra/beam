@@ -67,6 +67,9 @@
     <string name="languageDesc">Définir la langue de l\'application</string>
     <string name="languageSystemDefault">Par défaut du système</string>
     <string name="changelog">Journal des modifications</string>
+    <string name="openSourceLicenses">Licences open source</string>
+    <string name="licensesFonts">Polices</string>
+    <string name="licensesLibraries">Bibliothèques</string>
     <string name="issueTracker">Suivi des problèmes</string>
     <string name="appDescription">Indicateurs de batterie en direct épinglés dans la barre d\'état</string>
     <string name="interfaceSection">Interface</string>
@@ -80,6 +83,8 @@
     <string name="heroBacklight">Rétroéclairage hero</string>
     <string name="heroBacklightDesc">Effet de lueur animé</string>
     <string name="heroChargeLevelDesc">Afficher le niveau de charge</string>
+    <string name="heroUnit">Unité hero</string>
+    <string name="heroUnitDesc">Valeur affichée sur la carte principale</string>
     <string name="keepScreenOn">Garder l\'écran allumé</string>
     <string name="keepScreenOnDesc">Empêche l\'écran de s\'éteindre</string>
     <string name="home">Écran d\'accueil</string>
@@ -96,10 +101,14 @@
     <string name="soundEnabled">Sons au toucher</string>
     <string name="soundEnabledDesc">Émettre un clic lors d\'une touche</string>
     <string name="whatsNew">Nouveautés</string>
+    <string name="changelogLatest">Dernière</string>
+    <string name="changelogVersion">Version %1$s</string>
     <string name="font">Police</string>
     <string name="fontSystem">Système</string>
     <string name="fontDesc">Police utilisée dans toute l\'application</string>
     <string name="widgetTempLabel">Température de la batterie</string>
+    <string name="widgetHeroLabel">Carte principale</string>
+    <string name="widgetHeroDesc">Mesure en direct sur la carte principale, dans votre thème</string>
     <string name="versionLicenseLinks">Version, licence et liens</string>
     <string name="screenTime">Temps d\'écran allumé</string>
     <string name="screenTimeFormat">%1$s (%2$d%%)</string>

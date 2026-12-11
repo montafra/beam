@@ -15,6 +15,9 @@ data class BatteryData(
     val current: String = "-",
     val voltage: String = "-",
     val energy: String = "-",
+    // The two halves of energy on their own, for the hero card.
+    val energyWh: String = "-",
+    val energyAh: String = "-",
     val temperature: String = "-",
     val chargeLevel: String = "-",
     val charging: String = "-",
@@ -41,6 +44,8 @@ class BatteryViewModel(app: Application) : AndroidViewModel(app) {
                 current = intent.getStringExtra("current") ?: ind,
                 voltage = intent.getStringExtra("voltage") ?: ind,
                 energy = intent.getStringExtra("energy") ?: ind,
+                energyWh = intent.getStringExtra("energyWh") ?: ind,
+                energyAh = intent.getStringExtra("energyAh") ?: ind,
                 temperature = intent.getStringExtra("temperature") ?: ind,
                 chargeLevel = levelStr,
                 charging = intent.getStringExtra("charging") ?: ind,

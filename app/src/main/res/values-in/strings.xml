@@ -68,6 +68,9 @@
     <string name="languageDesc">Atur bahasa aplikasi</string>
     <string name="languageSystemDefault">Default sistem</string>
     <string name="changelog">Catatan Perubahan</string>
+    <string name="openSourceLicenses">Lisensi Sumber Terbuka</string>
+    <string name="licensesFonts">Font</string>
+    <string name="licensesLibraries">Pustaka</string>
     <string name="issueTracker">Pelacak Masalah</string>
     <string name="appDescription">Metrik baterai langsung yang disematkan ke bilah status Anda</string>
     <string name="interfaceSection">Antarmuka</string>
@@ -80,6 +83,8 @@
     <string name="heroBacklight">Lampu Latar Hero</string>
     <string name="heroBacklightDesc">Efek kilau animasi</string>
     <string name="heroChargeLevelDesc">Tampilkan tingkat pengisian daya</string>
+    <string name="heroUnit">Satuan Hero</string>
+    <string name="heroUnitDesc">Nilai yang ditampilkan di kartu utama</string>
     <string name="keepScreenOn">Layar Tetap Menyala</string>
     <string name="keepScreenOnDesc">Cegah layar masuk ke mode tidur</string>
     <string name="home">Layar utama</string>
@@ -96,12 +101,16 @@
     <string name="soundEnabled">Suara Ketukan</string>
     <string name="soundEnabledDesc">Putar suara klik saat diketuk</string>
     <string name="whatsNew">Apa yang Baru</string>
+    <string name="changelogLatest">Terbaru</string>
+    <string name="changelogVersion">Versi %1$s</string>
     <string name="font">Font</string>
     <string name="fontSystem">Sistem</string>
     <string name="fontDesc">Jenis huruf yang digunakan di seluruh aplikasi</string>
     <string name="outlinedCards">Kartu Bergaris Tepi</string>
     <string name="outlinedCardsDesc">Tampilkan kartu dengan garis tepi, bukan dengan latar belakang penuh</string>
     <string name="widgetTempLabel">Suhu Baterai</string>
+    <string name="widgetHeroLabel">Kartu Utama</string>
+    <string name="widgetHeroDesc">Nilai langsung di kartu utama, sesuai tema Anda</string>
     <string name="versionLicenseLinks">Versi, lisensi &amp; tautan</string>
     <string name="privacyStatement">Tanpa iklan · Tanpa pelacakan · Tanpa pengumpulan data</string>
     <string name="byAuthor">oleh %1$s</string>

@@ -67,6 +67,9 @@
     <string name="languageDesc">Установить язык приложения</string>
     <string name="languageSystemDefault">Как в системе</string>
     <string name="changelog">Список изменений</string>
+    <string name="openSourceLicenses">Лицензии открытого ПО</string>
+    <string name="licensesFonts">Шрифты</string>
+    <string name="licensesLibraries">Библиотеки</string>
     <string name="issueTracker">Сообщить об ошибке</string>
     <string name="appDescription">Показатели батареи в строке состояния в реальном времени</string>
     <string name="interfaceSection">Интерфейс</string>
@@ -79,6 +82,8 @@
     <string name="heroBacklight">Подсветка главного баннера</string>
     <string name="heroBacklightDesc">Эффект анимированного свечения</string>
     <string name="heroChargeLevelDesc">Показывать уровень заряда</string>
+    <string name="heroUnit">Единица главного баннера</string>
+    <string name="heroUnitDesc">Значение на главном баннере</string>
     <string name="keepScreenOn">Не выключать экран</string>
     <string name="keepScreenOnDesc">Не выключать экран при отсутствии активности</string>
     <string name="home">Домашний экран</string>
@@ -95,12 +100,16 @@
     <string name="soundEnabled">Звуки нажатия</string>
     <string name="soundEnabledDesc">Воспроизводить щелчок при нажатии</string>
     <string name="whatsNew">Что нового?</string>
+    <string name="changelogLatest">Последняя</string>
+    <string name="changelogVersion">Версия %1$s</string>
     <string name="font">Шрифт</string>
     <string name="fontSystem">Системный</string>
     <string name="fontDesc">Шрифт, используемый в приложении</string>
     <string name="outlinedCards">Граница карточек</string>
     <string name="outlinedCardsDesc">Рисовать карточки с границей вместо цветного фона</string>
     <string name="widgetTempLabel">Температура батареи</string>
+    <string name="widgetHeroLabel">Главная карточка</string>
+    <string name="widgetHeroDesc">Текущее значение на главной карточке, в вашей теме</string>
     <string name="versionLicenseLinks">Версия, лицензия и ссылки</string>
     <string name="privacyStatement">Без рекламы · Без отслеживания · Без сбора информации</string>
     <string name="batteryUsage">Системный монитор батареи</string>

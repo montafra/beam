@@ -3,8 +3,10 @@ package montafra.beam.ui.theme
 import android.app.Activity
 import android.content.Context
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
@@ -86,21 +88,71 @@ internal fun SharedPreferences.applyCustomSeed(color: Int) {
     edit().putInt("themeColorValue", color).putBoolean("themeColorAuto", false).commit()
 }
 
+/** Every theme pref in one read. Plain, so the widget can build the same theme without Compose. */
+internal fun SharedPreferences.readThemePrefs(): ThemePrefs = ThemePrefs(
+    mode = getString("themeMode", "system") ?: "system",
+    customColor = if (themeColorIsAuto()) null else customSeed(),
+    colorStyle = ColorStyle.forKey(getString("themeColorStyle", null)),
+    fontFamily = getString("fontFamily", defaultFontKey) ?: defaultFontKey,
+    outlineOnlyCards = getBoolean("outlineOnlyCards", false),
+    cardSpacing = CardSpacing.forKey(getString("cardSpacing", null)),
+)
+
+/**
+ * Whether these prefs ask for a dark theme, judged from [context]'s configuration. The
+ * non-Compose twin of the rule in [BeamTheme], which reads `isSystemInDarkTheme()` instead.
+ */
+internal fun ThemePrefs.isDark(context: Context): Boolean = when (mode) {
+    "light" -> false
+    "dark", "oled" -> true
+    else -> (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+        Configuration.UI_MODE_NIGHT_YES
+}
+
+/**
+ * The colour scheme [BeamTheme] themes the app with, OLED rewrite included. Not composable, so
+ * the widget resolves exactly the same colours; building one walks a gamut search per tone, so
+ * callers should not do it per frame.
+ */
+internal fun resolveColorScheme(context: Context, prefs: ThemePrefs, useDark: Boolean): ColorScheme {
+    val base = when {
+        prefs.customColor != null -> dynamicColorScheme(prefs.customColor, prefs.colorStyle, useDark)
+        Build.VERSION.SDK_INT >= 31 ->
+            if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+        // The pre-31 fallback is ours to generate, so the colour style applies here too -
+        // only the wallpaper palette above is the system's to decide.
+        else -> dynamicColorScheme(fallbackSeedColor, prefs.colorStyle, useDark)
+    }
+    return if (prefs.mode == "oled") base.oled() else base
+}
+
+/**
+ * OLED pulls the surface stack down to (near-)black by rewriting tones only: hue and chroma
+ * come from the scheme's own neutrals, so cards keep the seed's tint instead of collapsing
+ * to one neutral grey for every theme. The tones match the greys this used to hard-code
+ * (L* ≈ 4/7/10/13).
+ */
+private fun ColorScheme.oled(): ColorScheme = copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceVariant = surfaceVariant.withTone(10.0),
+    surfaceContainer = surfaceContainer.withTone(7.0),
+    surfaceContainerLow = surfaceContainerLow.withTone(4.0),
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerHigh = surfaceContainerHigh.withTone(10.0),
+    surfaceContainerHighest = surfaceContainerHighest.withTone(13.0),
+    // The full role mapping fills these two in now; left alone, surfaceBright would
+    // come back a light grey and sit on the black as a visible band.
+    surfaceDim = Color.Black,
+    surfaceBright = surfaceBright.withTone(13.0),
+)
+
 @Composable
 fun rememberThemePrefs(): State<ThemePrefs> {
     val context = LocalContext.current
 
-    fun read(): ThemePrefs {
-        val p = context.getSharedPreferences(settingsName, android.content.Context.MODE_PRIVATE)
-        return ThemePrefs(
-            mode = p.getString("themeMode", "system") ?: "system",
-            customColor = if (p.themeColorIsAuto()) null else p.customSeed(),
-            colorStyle = ColorStyle.forKey(p.getString("themeColorStyle", null)),
-            fontFamily = p.getString("fontFamily", defaultFontKey) ?: defaultFontKey,
-            outlineOnlyCards = p.getBoolean("outlineOnlyCards", false),
-            cardSpacing = CardSpacing.forKey(p.getString("cardSpacing", null)),
-        )
-    }
+    fun read(): ThemePrefs =
+        context.getSharedPreferences(settingsName, Context.MODE_PRIVATE).readThemePrefs()
 
     val state = remember { mutableStateOf(read()) }
 
@@ -126,40 +178,8 @@ fun BeamTheme(prefs: ThemePrefs, content: @Composable () -> Unit) {
     }
 
     // Building a scheme walks a gamut search per tone, so keep it off every recomposition.
-    val baseScheme = remember(prefs.customColor, prefs.colorStyle, useDark, context) {
-        when {
-            prefs.customColor != null -> dynamicColorScheme(prefs.customColor, prefs.colorStyle, useDark)
-            Build.VERSION.SDK_INT >= 31 ->
-                if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-            // The pre-31 fallback is ours to generate, so the colour style applies here too -
-            // only the wallpaper palette above is the system's to decide.
-            else -> dynamicColorScheme(fallbackSeedColor, prefs.colorStyle, useDark)
-        }
-    }
-
-    // OLED pulls the surface stack down to (near-)black by rewriting tones only: hue and chroma
-    // come from the scheme's own neutrals, so cards keep the seed's tint instead of collapsing
-    // to one neutral grey for every theme. The tones match the greys this used to hard-code
-    // (L* ≈ 4/7/10/13). Remembered because each re-landed tone runs a small gamut solve.
-    val colorScheme = remember(baseScheme, prefs.mode) {
-        if (prefs.mode == "oled") {
-            baseScheme.copy(
-                background = Color.Black,
-                surface = Color.Black,
-                surfaceVariant = baseScheme.surfaceVariant.withTone(10.0),
-                surfaceContainer = baseScheme.surfaceContainer.withTone(7.0),
-                surfaceContainerLow = baseScheme.surfaceContainerLow.withTone(4.0),
-                surfaceContainerLowest = Color.Black,
-                surfaceContainerHigh = baseScheme.surfaceContainerHigh.withTone(10.0),
-                surfaceContainerHighest = baseScheme.surfaceContainerHighest.withTone(13.0),
-                // The full role mapping fills these two in now; left alone, surfaceBright would
-                // come back a light grey and sit on the black as a visible band.
-                surfaceDim = Color.Black,
-                surfaceBright = baseScheme.surfaceBright.withTone(13.0),
-            )
-        } else {
-            baseScheme
-        }
+    val colorScheme = remember(prefs.customColor, prefs.colorStyle, prefs.mode, useDark, context) {
+        resolveColorScheme(context, prefs, useDark)
     }
 
     val view = LocalView.current

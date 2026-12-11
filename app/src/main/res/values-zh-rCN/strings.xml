@@ -67,6 +67,9 @@
     <string name="languageDesc">设置应用语言</string>
     <string name="languageSystemDefault">跟随系统</string>
     <string name="changelog">更新日志</string>
+    <string name="openSourceLicenses">开源许可</string>
+    <string name="licensesFonts">字体</string>
+    <string name="licensesLibraries">第三方库</string>
     <string name="issueTracker">问题追踪</string>
     <string name="appDescription">将实时电池指标固定到状态栏</string>
     <string name="interfaceSection">界面</string>
@@ -79,6 +82,8 @@
     <string name="heroBacklight">英雄背光</string>
     <string name="heroBacklightDesc">动态发光效果</string>
     <string name="heroChargeLevelDesc">显示电量</string>
+    <string name="heroUnit">主卡片单位</string>
+    <string name="heroUnitDesc">主卡片上显示的读数</string>
     <string name="keepScreenOn">屏幕常亮</string>
     <string name="keepScreenOnDesc">阻止熄屏</string>
     <string name="home">主屏幕</string>
@@ -95,12 +100,16 @@
     <string name="soundEnabled">触摸音效</string>
     <string name="soundEnabledDesc">点击时播放提示音</string>
     <string name="whatsNew">新功能</string>
+    <string name="changelogLatest">最新</string>
+    <string name="changelogVersion">版本 %1$s</string>
     <string name="font">字体</string>
     <string name="fontSystem">系统字体</string>
     <string name="fontDesc">应用内使用的字体</string>
     <string name="outlinedCards">轮廓卡片</string>
     <string name="outlinedCardsDesc">显示带边框的卡片，不填充背景</string>
     <string name="widgetTempLabel">电池温度</string>
+    <string name="widgetHeroLabel">主卡片</string>
+    <string name="widgetHeroDesc">以主卡片样式显示实时读数，跟随你的主题</string>
     <string name="versionLicenseLinks">版本、许可和链接</string>
     <string name="privacyStatement">无广告 · 无追踪 · 无数据收集</string>
     <string name="byAuthor">由 %1$s</string>

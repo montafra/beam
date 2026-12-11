@@ -1,0 +1,7 @@
+• Dodano wybór jednostki karty głównej w ustawieniach ekranu głównego
+• Dodano nowy widżet wyglądający jak karta główna z ekranu głównego
+• Ikona aplikacji dopasowuje się teraz do systemowego motywu Material You (Android 12+)
+• „Co nowego” pokazuje teraz każdą aktualizację na osobnej rozwijanej karcie, z najnowszą otwartą
+• Dodano czcionkę Geist Mono
+• Usunięto czcionkę Ubuntu Sans Mono (zastępuje ją JetBrains Mono)
+• Informacje o aplikacji pokazują teraz licencje open source

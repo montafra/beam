@@ -15,6 +15,10 @@ import kotlin.math.roundToInt
  * Grotesk in particular bottoms out at 300 and its default instance *is* 300, so anything
  * that loads the file without pinning `wght` draws Light where Regular or Bold was asked
  * for. Nothing may assume a font can reach an arbitrary weight; go through [clampWeight].
+ *
+ * [licenseFile] names the font's license under assets/licenses/fonts/ (mirrored in the repo's
+ * licenses/fonts/), which the open-source licenses sheet shows. Every bundled font must be
+ * under the SIL OFL or a license as free: Ubuntu Sans Mono was dropped for its non-free UFL.
  */
 enum class BeamFont(
     val key: String,
@@ -22,20 +26,24 @@ enum class BeamFont(
     @FontRes val resId: Int,
     val minWeight: Int,
     val maxWeight: Int,
+    val licenseFile: String,
 ) {
-    Inter("inter", "Inter", R.font.inter, 100, 900),
-    Gantari("gantari", "Gantari", R.font.gantari, 100, 900),
-    GoogleSansFlex("google_sans_flex", "Google Sans Flex", R.font.google_sans_flex, 1, 1000),
-    SpaceGrotesk("space_grotesk", "Space Grotesk", R.font.space_grotesk, 300, 700),
-    JetBrainsMono("jetbrains_mono", "JetBrains Mono", R.font.jetbrains_mono, 100, 800),
-    UbuntuSansMono("ubuntu_sans_mono", "Ubuntu Sans Mono", R.font.ubuntu_sans_mono, 400, 700);
+    Inter("inter", "Inter", R.font.inter, 100, 900, "Inter-OFL.txt"),
+    Gantari("gantari", "Gantari", R.font.gantari, 100, 900, "Gantari-OFL.txt"),
+    GoogleSansFlex("google_sans_flex", "Google Sans Flex", R.font.google_sans_flex, 1, 1000, "GoogleSansFlex-OFL.txt"),
+    SpaceGrotesk("space_grotesk", "Space Grotesk", R.font.space_grotesk, 300, 700, "SpaceGrotesk-OFL.txt"),
+    JetBrainsMono("jetbrains_mono", "JetBrains Mono", R.font.jetbrains_mono, 100, 800, "JetBrainsMono-OFL.txt"),
+    GeistMono("geist_mono", "Geist Mono", R.font.geist_mono, 100, 900, "GeistMono-OFL.txt");
 
     /** The nearest weight this font can actually draw. */
     fun clampWeight(weight: Int): Int = weight.coerceIn(minWeight, maxWeight)
 
     companion object {
         /** Retired keys and the font that took their place, so an old pick isn't silently lost. */
-        private val legacyKeys = mapOf("dm_sans" to GoogleSansFlex)
+        private val legacyKeys = mapOf(
+            "dm_sans" to GoogleSansFlex,
+            "ubuntu_sans_mono" to JetBrainsMono,
+        )
 
         /** `null` for "default" and for any key we no longer ship — both mean the system font. */
         fun forKey(key: String?): BeamFont? =
@@ -56,7 +64,7 @@ const val heroPressWeight = 200
 /**
  * Rescales an authored [heroPressWeight]..[heroRestWeight] value onto the range this font
  * can actually draw. Plain clamping would flat-line the first 40% of the press on Space
- * Grotesk (floor 300) and 60% on Ubuntu Sans Mono (floor 400); rescaling keeps the morph
+ * Grotesk (floor 300); rescaling keeps the morph
  * proportional on every font, just shallower where the axis is narrow. The release spring
  * overshoots past [heroRestWeight]; that is left intact on the fonts whose axis reaches
  * beyond it.

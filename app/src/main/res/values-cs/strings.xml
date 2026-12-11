@@ -67,6 +67,9 @@
     <string name="languageDesc">Nastavit jazyk aplikace</string>
     <string name="languageSystemDefault">Výchozí nastavení systému</string>
     <string name="changelog">Seznam změn</string>
+    <string name="openSourceLicenses">Licence open source</string>
+    <string name="licensesFonts">Písma</string>
+    <string name="licensesLibraries">Knihovny</string>
     <string name="issueTracker">Hlášení problémů</string>
     <string name="appDescription">Živé metriky baterie připnuté na stavový řádek</string>
     <string name="interfaceSection">Rozhraní</string>
@@ -79,6 +82,8 @@
     <string name="heroBacklight">Podsvícení hlavní karty</string>
     <string name="heroBacklightDesc">Animovaný efekt záře</string>
     <string name="heroChargeLevelDesc">Zobrazit úroveň nabití</string>
+    <string name="heroUnit">Jednotka hlavní karty</string>
+    <string name="heroUnitDesc">Hodnota zobrazená na hlavní kartě</string>
     <string name="keepScreenOn">Ponechat obrazovku zapnutou</string>
     <string name="keepScreenOnDesc">Zabránit uspání obrazovky</string>
     <string name="home">Domovská obrazovka</string>
@@ -95,12 +100,16 @@
     <string name="soundEnabled">Zvuky dotyku</string>
     <string name="soundEnabledDesc">Přehrát zvuk kliknutí při klepnutí</string>
     <string name="whatsNew">Co je nového</string>
+    <string name="changelogLatest">Nejnovější</string>
+    <string name="changelogVersion">Verze %1$s</string>
     <string name="font">Písmo</string>
     <string name="fontSystem">Systémové</string>
     <string name="fontDesc">Písmo použité v celé aplikaci</string>
     <string name="outlinedCards">Obrysové karty</string>
     <string name="outlinedCardsDesc">Zobrazit karty s obrysem místo vyplněného pozadí</string>
     <string name="widgetTempLabel">Teplota baterie</string>
+    <string name="widgetHeroLabel">Hlavní karta</string>
+    <string name="widgetHeroDesc">Aktuální hodnota na hlavní kartě, ve vašem motivu</string>
     <string name="versionLicenseLinks">Verze, licence a odkazy</string>
     <string name="privacyStatement">Žádné reklamy · Žádné sledování · Žádný sběr dat</string>
     <string name="byAuthor">od %1$s</string>
