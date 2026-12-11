@@ -67,6 +67,9 @@
     <string name="languageDesc">Ustaw język aplikacji</string>
     <string name="languageSystemDefault">Domyślny systemowy</string>
     <string name="changelog">Lista zmian</string>
+    <string name="openSourceLicenses">Licencje open source</string>
+    <string name="licensesFonts">Czcionki</string>
+    <string name="licensesLibraries">Biblioteki</string>
     <string name="issueTracker">Zgłaszanie problemów</string>
     <string name="appDescription">Bieżące dane baterii przypięte do paska stanu</string>
     <string name="interfaceSection">Interfejs</string>
@@ -79,6 +82,8 @@
     <string name="heroBacklight">Podświetlenie karty głównej</string>
     <string name="heroBacklightDesc">Animowany efekt poświaty</string>
     <string name="heroChargeLevelDesc">Pokazuj poziom naładowania</string>
+    <string name="heroUnit">Jednostka karty głównej</string>
+    <string name="heroUnitDesc">Wartość pokazywana na karcie głównej</string>
     <string name="keepScreenOn">Nie wygaszaj ekranu</string>
     <string name="keepScreenOnDesc">Zapobiega usypianiu ekranu</string>
     <string name="home">Ekran główny</string>
@@ -95,12 +100,16 @@
     <string name="soundEnabled">Dźwięki dotyku</string>
     <string name="soundEnabledDesc">Odtwarzaj dźwięk kliknięcia przy dotknięciu</string>
     <string name="whatsNew">Co nowego</string>
+    <string name="changelogLatest">Najnowsza</string>
+    <string name="changelogVersion">Wersja %1$s</string>
     <string name="font">Czcionka</string>
     <string name="fontSystem">Systemowa</string>
     <string name="fontDesc">Krój pisma używany w całej aplikacji</string>
     <string name="outlinedCards">Karty z obramowaniem</string>
     <string name="outlinedCardsDesc">Pokazuj karty z obramowaniem zamiast wypełnionego tła</string>
     <string name="widgetTempLabel">Temperatura baterii</string>
+    <string name="widgetHeroLabel">Karta główna</string>
+    <string name="widgetHeroDesc">Bieżący odczyt na głównej karcie, w Twoim motywie</string>
     <string name="versionLicenseLinks">Wersja, licencja i linki</string>
     <string name="privacyStatement">Bez reklam · Bez śledzenia · Bez zbierania danych</string>
     <string name="byAuthor">autor: %1$s</string>

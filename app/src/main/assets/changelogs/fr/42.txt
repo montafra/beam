@@ -1,0 +1,7 @@
+2.6
+• Ajout d'un sélecteur d'unité pour la carte principale dans les paramètres de l'écran d'accueil
+• Ajout d'un nouveau widget à l'apparence de la carte principale de l'écran d'accueil
+• L'icône de l'application suit désormais le thème Material You du système (Android 12+)
+• « Nouveautés » affiche désormais chaque mise à jour dans sa propre carte repliable, la plus récente ouverte
+• Police Geist Mono ajoutée, Ubuntu Sans Mono retirée
+• Licences open source dans les infos de l'app

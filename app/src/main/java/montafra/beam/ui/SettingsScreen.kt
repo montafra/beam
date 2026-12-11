@@ -135,6 +135,7 @@ fun SettingsScreen(navController: BeamNavController) {
     // carrying the whole parsed changelog through the bundle.
     var changelogEntries by remember { mutableStateOf(emptyList<ChangelogEntry>()) }
     var showAppInfo by rememberSaveable { mutableStateOf(false) }
+    var showLicenses by rememberSaveable { mutableStateOf(false) }
     val appInfoSheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     LaunchedEffect(showChangelog) {
@@ -435,6 +436,10 @@ fun SettingsScreen(navController: BeamNavController) {
         )
     }
 
+    if (showLicenses) {
+        LicensesSheet(onDismiss = { showLicenses = false })
+    }
+
     if (showAppInfo) {
         BeamSheet(
             onDismiss = { showAppInfo = false },
@@ -548,6 +553,42 @@ fun SettingsScreen(navController: BeamNavController) {
                                     // Full size, unlike the 18dp open-in-new glyphs below: the
                                     // chevron only fills a third of its viewport, so any smaller
                                     // and it reads as a speck next to them.
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        }
+                        CardGap()
+                        BeamCard(
+                            modifier = Modifier.fillMaxWidth(),
+                            shape = cardShapeMiddle(),
+                        ) {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                        showAppInfo = false
+                                        showLicenses = true
+                                    }
+                                    .padding(horizontal = 16.dp, vertical = 16.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ico_license),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                                Text(
+                                    text = stringResource(R.string.openSourceLicenses),
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                Icon(
+                                    painter = painterResource(R.drawable.ico_chevron_right),
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(24.dp),
                                 )
                             }

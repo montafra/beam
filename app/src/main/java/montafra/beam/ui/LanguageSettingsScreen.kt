@@ -93,6 +93,7 @@ fun LanguageSettingsScreen(navController: BeamNavController) {
                                 // draws its own label; neither re-reads settings unless told to.
                                 context.sendBroadcast(Intent(settingsUpdateInd).setPackage(context.packageName))
                                 BeamTempWidgetProvider.requestUpdate(context)
+                                montafra.beam.BeamHeroWidgetProvider.requestUpdate(context)
                                 // The activity's resources are fixed when it is created. The nav
                                 // stack is saveable, so the new instance reopens on this page.
                                 activity?.recreate()

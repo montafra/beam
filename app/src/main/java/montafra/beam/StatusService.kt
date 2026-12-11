@@ -654,6 +654,8 @@ class StatusService : Service() {
         val fullyCharged = getString(R.string.fullyCharged)
         val no = getString(R.string.no)
         val yes = getString(R.string.yes)
+        val energyWh = fmt(snapshot.energyWattHours) + "Wh"
+        val energyAh = fmt(snapshot.energyAmpHours) + "Ah"
 
         val intent = Intent()
             .setPackage(packageName)
@@ -677,9 +679,10 @@ class StatusService : Service() {
                 }
             )
             .putExtra("current", fmt(snapshot.amps) + "A")
-            .putExtra("energy",
-                "${fmt(snapshot.energyWattHours)}Wh (${fmt(snapshot.energyAmpHours)}Ah)"
-            )
+            .putExtra("energy", "$energyWh ($energyAh)")
+            // Each on its own as well, for the hero card when it is set to one of them.
+            .putExtra("energyWh", energyWh)
+            .putExtra("energyAh", energyAh)
             .putExtra("power", fmt(snapshot.watts) + "W")
             .putExtra("temperature", fmt(displayTemp(snapshot.celsius)) + tempUnit())
             .putExtra("timeToFullCharge",

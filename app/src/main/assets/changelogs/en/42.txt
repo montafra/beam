@@ -1,0 +1,8 @@
+2.6
+• Added Hero card unit selector in Home settings
+• Added new widget that matches home's Hero card looks
+• App icon now follows system's Material You theming (Android 12+)
+• What's New now shows each update in its own collapsible card, with the latest one open
+• Added Geist Mono font
+• Removed the Ubuntu Sans Mono font (switches to JetBrains Mono)
+• App info now lists the open-source licenses

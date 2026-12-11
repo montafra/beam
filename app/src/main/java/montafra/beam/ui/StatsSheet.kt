@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -71,6 +72,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
@@ -459,6 +461,65 @@ private enum class StatsRange(val key: String, val hours: Int) {
     }
 }
 
+/**
+ * Easter egg at the foot of statistics: dragging on past the end of the list pulls up a shrug,
+ * which springs back out of sight on release. The pull is half the finger's travel, capped at
+ * [maxPx], with one tick as it passes [thresholdPx], where the shrug is fully shown.
+ *
+ * It sits inside [StatsRevealConnection], which never loses anything to it: mid-move the pages
+ * take every drag before the list (and this) sees it, and settled on statistics an upward
+ * leftover is clamped there anyway.
+ */
+private class ShrugPull(
+    private val scope: CoroutineScope,
+    private val maxPx: Float,
+    private val thresholdPx: Float,
+) : NestedScrollConnection {
+    var haptics: HapticFeedback = NoOpHapticFeedback
+    private var pull by mutableFloatStateOf(0f)
+    private var armed = false
+    private var springBack: Job? = null
+
+    /** How far the shrug is shown, 0 (hidden) to 1. */
+    val reveal: Float get() = (pull / thresholdPx).coerceIn(0f, 1f)
+
+    private fun pullBy(deltaPx: Float) {
+        springBack?.cancel()
+        springBack = null
+        pull = (pull + deltaPx).coerceIn(0f, maxPx)
+        if (!armed && pull >= thresholdPx) {
+            armed = true
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        }
+    }
+
+    // The finger heading back down mid-pull: the shrug retracts before the list scrolls back.
+    override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
+        if (source != NestedScrollSource.UserInput || available.y <= 0f || pull == 0f) return Offset.Zero
+        val used = minOf(available.y, pull * 2f)
+        pullBy(-used / 2f)
+        return Offset(0f, used)
+    }
+
+    // The finger moving up past the end of the list: whatever the list could not scroll is pull.
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (source != NestedScrollSource.UserInput || available.y >= 0f) return Offset.Zero
+        pullBy(-available.y / 2f)
+        return Offset(0f, available.y)
+    }
+
+    // Release: back out of sight. A fling out of a pull is spent on the spring, not the list.
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        armed = false
+        if (pull == 0f) return Velocity.Zero
+        springBack?.cancel()
+        springBack = scope.launch {
+            animate(pull, 0f, animationSpec = spring()) { v, _ -> pull = v }
+        }
+        return available
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StatsContent(navController: BeamNavController, onTuck: (Boolean) -> Unit, modifier: Modifier) {
@@ -518,7 +579,19 @@ private fun StatsContent(navController: BeamNavController, onTuck: (Boolean) -> 
     }
     // Gone with the list's scroll: the next open starts at the top, chevron shown.
     DisposableEffect(Unit) { onDispose { currentOnTuck(false) } }
-    Box(modifier.fillMaxSize().nestedScroll(tuckConnection)) {
+    val density = LocalDensity.current
+    val scope = rememberCoroutineScope()
+    val shrug = remember(scope, density) {
+        ShrugPull(
+            scope = scope,
+            maxPx = with(density) { 150.dp.toPx() },
+            thresholdPx = with(density) { 90.dp.toPx() },
+        )
+    }
+    shrug.haptics = haptic
+    // The shrug's outside the tuck: post-scroll runs innermost first, so the tuck still reads only
+    // what the list itself scrolled, and a pull alone never hides the chevron.
+    Box(modifier.fillMaxSize().nestedScroll(shrug).nestedScroll(tuckConnection)) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxHeight()
@@ -583,6 +656,29 @@ private fun StatsContent(navController: BeamNavController, onTuck: (Boolean) -> 
             itemsIndexed(visible, key = { _, card -> card.key }) { i, card ->
                 if (i > 0) HomeCardGap()
                 StatsCardView(card, data, statsCardShape(i, visible.size))
+            }
+            // Out of sight until pulled up past the end of the list (see ShrugPull).
+            item(key = "shrug") {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 24.dp)
+                        .padding(vertical = 16.dp),
+                ) {
+                    Text(
+                        text = "¯\\_(ツ)_/¯",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                val reveal = shrug.reveal
+                                alpha = reveal
+                                translationY = (1f - reveal) * 12.dp.toPx()
+                            },
+                    )
+                }
             }
         }
     }

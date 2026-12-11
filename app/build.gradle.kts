@@ -28,8 +28,8 @@ configure<ApplicationExtension> {
         applicationId = "montafra.beam"
         minSdk = 28 // BatteryManager.computeChargeTimeRemaining()
         targetSdk = 36
-        versionCode = 41
-        versionName = "2.5"
+        versionCode = 42
+        versionName = "2.6"
     }
 
     androidResources {

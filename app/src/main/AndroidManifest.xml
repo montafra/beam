@@ -63,6 +63,20 @@
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_temp_info" />
         </receiver>
+        <receiver
+            android:name=".BeamHeroWidgetProvider"
+            android:label="@string/widgetHeroLabel"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="montafra.beam.battery-data-resp" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_hero_info" />
+        </receiver>
     </application>
 
 </manifest>

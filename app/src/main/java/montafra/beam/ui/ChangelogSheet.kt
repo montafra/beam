@@ -1,49 +1,52 @@
 package montafra.beam.ui
 
 import android.content.Context
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.spring
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Velocity
-import kotlinx.coroutines.launch
-import androidx.compose.material3.CardDefaults
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import montafra.beam.R
+import montafra.beam.ui.theme.BeamCard
+import montafra.beam.ui.theme.CardGap
+import montafra.beam.ui.theme.cardShapeBottom
+import montafra.beam.ui.theme.cardShapeMiddle
+import montafra.beam.ui.theme.cardShapeSingle
+import montafra.beam.ui.theme.cardShapeTop
 
 data class ChangelogEntry(val versionCode: Int, val versionName: String, val body: String)
 
@@ -75,43 +78,16 @@ fun loadChangelogs(context: Context, sinceVersionCode: Int, currentVersionCode: 
 @Composable
 fun ChangelogSheet(entries: List<ChangelogEntry>, onDismiss: () -> Unit) {
     val sheetState = rememberModalBottomSheetState()
-    val haptic = LocalTapHaptics.current
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val maxPull = with(density) { 150.dp.toPx() }
-    val threshold = with(density) { 90.dp.toPx() }
-    // Easter egg: overscroll past the bottom of the changelog to peek a shrug while
-    // pulling; it springs back to hidden on release.
-    val pull = remember { Animatable(0f) }
-    var armed by remember { mutableStateOf(false) }
-    val pullConn = remember {
-        object : NestedScrollConnection {
-            override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                // At the bottom, leftover upward drag (available.y < 0) becomes rubber-band pull.
-                if (source == NestedScrollSource.UserInput && available.y < 0f) {
-                    val next = (pull.value - available.y * 0.5f).coerceIn(0f, maxPull)
-                    scope.launch { pull.snapTo(next) }
-                    if (!armed && next >= threshold) {
-                        armed = true
-                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    }
-                    return available
-                }
-                return Offset.Zero
-            }
-
-            override suspend fun onPreFling(available: Velocity): Velocity {
-                // Release: hide the shrug again by springing the pull back to zero.
-                armed = false
-                scope.launch { pull.animateTo(0f, spring()) }
-                return Velocity.Zero
-            }
+    // Which updates are open, by versionCode. Only the latest (entries are newest first) starts
+    // open; the rest open and close independently of each other.
+    val expanded = remember(entries) {
+        mutableStateMapOf<Int, Boolean>().apply {
+            entries.firstOrNull()?.let { put(it.versionCode, true) }
         }
     }
     BeamSheet(
         onDismiss = onDismiss,
         sheetState = sheetState,
-        contentModifier = Modifier.nestedScroll(pullConn),
     ) {
         Row(
             modifier = Modifier
@@ -132,68 +108,130 @@ fun ChangelogSheet(entries: List<ChangelogEntry>, onDismiss: () -> Unit) {
             )
         }
         Spacer(Modifier.height(8.dp))
-        entries.forEachIndexed { index, entry ->
-            if (index == 0) {
-                OutlinedCard(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.outlinedCardColors(containerColor = Color.Transparent),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        if (entry.versionName.isNotEmpty()) {
-                            Text(
-                                text = "v${entry.versionName}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Spacer(Modifier.height(8.dp))
-                        }
-                        Text(
-                            text = entry.body,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            } else {
-                if (entry.versionName.isNotEmpty()) {
-                    Text(
-                        text = "v${entry.versionName}",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 4.dp),
-                    )
-                }
-                Text(
-                    text = entry.body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+            entries.forEachIndexed { index, entry ->
+                if (index > 0) CardGap()
+                ChangelogCard(
+                    entry = entry,
+                    isLatest = index == 0,
+                    expanded = expanded[entry.versionCode] == true,
+                    onToggle = { expanded[entry.versionCode] = expanded[entry.versionCode] != true },
+                    shape = when {
+                        entries.size == 1 -> cardShapeSingle()
+                        index == 0 -> cardShapeTop()
+                        index == entries.lastIndex -> cardShapeBottom()
+                        else -> cardShapeMiddle()
+                    },
                 )
             }
-            Spacer(Modifier.height(8.dp))
         }
-        Box(
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** One update: its version (and a "Latest" tag on the newest) as a header that opens its notes. */
+@Composable
+private fun ChangelogCard(
+    entry: ChangelogEntry,
+    isLatest: Boolean,
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    shape: Shape,
+) {
+    CollapsibleCard(
+        expanded = expanded,
+        onToggle = onToggle,
+        shape = shape,
+        header = {
+            Text(
+                text = stringResource(
+                    R.string.changelogVersion,
+                    entry.versionName.ifEmpty { entry.versionCode.toString() },
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
+            if (isLatest) {
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    modifier = Modifier
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape)
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.changelogLatest),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                    )
+                }
+            }
+        },
+    ) {
+        Text(
+            text = entry.body,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        )
+    }
+}
+
+/**
+ * A card whose [header] opens and closes [content] below it, with a chevron at the end of the
+ * header that turns to match. Shared by the What's New and open-source licenses sheets.
+ */
+@Composable
+internal fun CollapsibleCard(
+    expanded: Boolean,
+    onToggle: () -> Unit,
+    shape: Shape,
+    header: @Composable RowScope.() -> Unit,
+    content: @Composable () -> Unit,
+) {
+    val haptic = LocalTapHaptics.current
+    // ico_chevron_right turned to point down while closed and up while open.
+    val chevronRotation by animateFloatAsState(if (expanded) -90f else 90f, label = "collapsibleChevron")
+    BeamCard(
+        modifier = Modifier.fillMaxWidth(),
+        shape = shape,
+    ) {
+        // The whole card is the toggle, content included, so an open one closes from anywhere on
+        // it. Inside the card rather than on it, so the ripple is clipped to the card's shape.
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 24.dp)
-                .padding(vertical = 16.dp),
+                .clickable {
+                    haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onToggle()
+                },
         ) {
-            Text(
-                text = "¯\\_(ツ)_/¯",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+            Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .graphicsLayer {
-                        val reveal = (pull.value / threshold).coerceIn(0f, 1f)
-                        alpha = reveal
-                        translationY = (1f - reveal) * 12.dp.toPx()
-                    },
-            )
+                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Row(
+                    modifier = Modifier.weight(1f),
+                    verticalAlignment = Alignment.CenterVertically,
+                    content = header,
+                )
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    painter = painterResource(R.drawable.ico_chevron_right),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.rotate(chevronRotation),
+                )
+            }
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(tween(300)) + fadeIn(tween(300)),
+                exit = shrinkVertically(tween(220)) + fadeOut(tween(180)),
+            ) {
+                content()
+            }
         }
     }
 }

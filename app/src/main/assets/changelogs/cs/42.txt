@@ -1,0 +1,8 @@
+2.6
+• Přidán výběr jednotky hlavní karty v nastavení domovské obrazovky
+• Přidán nový widget, který vypadá jako hlavní karta z domovské obrazovky
+• Ikona aplikace nyní přebírá systémový motiv Material You (Android 12+)
+• „Co je nového“ nyní zobrazuje každou aktualizaci ve vlastní rozbalovací kartě, nejnovější je otevřená
+• Přidáno písmo Geist Mono
+• Odebráno písmo Ubuntu Sans Mono (nahrazuje ho JetBrains Mono)
+• Informace o aplikaci nyní zobrazují licence open source

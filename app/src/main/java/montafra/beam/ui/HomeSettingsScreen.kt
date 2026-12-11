@@ -75,6 +75,9 @@ fun HomeSettingsScreen(navController: BeamNavController) {
     val haptic = LocalTapHaptics.current
     val prefs = remember { context.getSharedPreferences(settingsName, Context.MODE_PRIVATE) }
 
+    var heroUnit by remember { mutableStateOf(prefs.heroUnit()) }
+    // Read once: it is set on the Workarounds page, so it can't change while this one is open.
+    val fahrenheit = remember { prefs.getBoolean("useFahrenheit", false) }
     var heroBacklight by remember { mutableStateOf(prefs.getBoolean("heroBacklight", true)) }
     var showChargeLevel by remember { mutableStateOf(prefs.getBoolean("showChargeLevel", true)) }
     var keepScreenOn by remember { mutableStateOf(prefs.getBoolean("keepScreenOn", false)) }
@@ -91,6 +94,63 @@ fun HomeSettingsScreen(navController: BeamNavController) {
             SubLabel(stringResource(R.string.customization))
             Spacer(Modifier.height(8.dp))
             BeamCard(modifier = Modifier.fillMaxWidth(), shape = cardShapeTop()) {
+                var unitMenuExpanded by remember { mutableStateOf(false) }
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            unitMenuExpanded = true
+                        }
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(stringResource(R.string.heroUnit), style = MaterialTheme.typography.bodyLarge)
+                        Text(
+                            stringResource(R.string.heroUnitDesc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Box(modifier = Modifier.padding(start = 16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                heroUnit.symbol(fahrenheit),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                            )
+                            Icon(
+                                painter = painterResource(R.drawable.ico_arrow_drop_down),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = unitMenuExpanded,
+                            onDismissRequest = { unitMenuExpanded = false },
+                        ) {
+                            HeroUnit.entries.forEach { unit ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(unit.labelRes)) },
+                                    // Energy is listed twice (Wh and Ah): the unit tells them apart.
+                                    trailingIcon = { Text(unit.symbol(fahrenheit)) },
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        heroUnit = unit
+                                        // No broadcast: home listens for the change, and the hero
+                                        // widget picks it up with the next battery broadcast.
+                                        prefs.edit().putString("heroUnit", unit.key).commit()
+                                        unitMenuExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            CardGap()
+            BeamCard(modifier = Modifier.fillMaxWidth(), shape = cardShapeMiddle()) {
                 ToggleSettingRow(
                     title = stringResource(R.string.heroBacklight),
                     description = stringResource(R.string.heroBacklightDesc),

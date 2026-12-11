@@ -172,8 +172,8 @@ fun heroWeightFor(key: String, authored: Int, pump: Float): Int {
 /**
  * How much of the hero pump's synthetic outline to draw: 0 at rest, about 1 at the top step.
  * It covers what the font's wght axis can't — the second half of the pump on fonts with
- * headroom past rest, and the whole pump on fonts that top out at rest (Space Grotesk, Ubuntu
- * Sans Mono), where it is the only thing that thickens the number.
+ * headroom past rest, and the whole pump on fonts that top out at rest (Space Grotesk), where
+ * it is the only thing that thickens the number.
  */
 fun heroOutlineFor(key: String, pump: Float): Float {
     val font = BeamFont.forKey(key)

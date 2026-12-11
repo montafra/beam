@@ -80,3 +80,7 @@ bc1q7v38g2xn7wxtwn6ewde4kydn5emjr3zt73ew96
 ```
 monta@cake.cash
 ```
+
+## License
+
+Beam is released under the [MIT License](LICENSE). The bundled fonts are not covered by it: each is under the SIL Open Font License 1.1, with its text in [licenses/fonts](licenses/fonts). The app lists every license it ships under App info → Open-source licenses.

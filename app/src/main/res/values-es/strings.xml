@@ -67,6 +67,9 @@
     <string name="languageDesc">Establecer el idioma de la aplicación</string>
     <string name="languageSystemDefault">Predeterminado del sistema</string>
     <string name="changelog">Registro de cambios</string>
+    <string name="openSourceLicenses">Licencias de código abierto</string>
+    <string name="licensesFonts">Fuentes</string>
+    <string name="licensesLibraries">Bibliotecas</string>
     <string name="issueTracker">Seguimiento de problemas</string>
     <string name="appDescription">Métricas de batería en vivo ancladas en la barra de estado</string>
     <string name="interfaceSection">Interfaz</string>
@@ -80,6 +83,8 @@
     <string name="heroBacklight">Retroiluminación principal</string>
     <string name="heroBacklightDesc">Efecto de brillo animado</string>
     <string name="heroChargeLevelDesc">Mostrar el nivel de carga</string>
+    <string name="heroUnit">Unidad principal</string>
+    <string name="heroUnitDesc">Valor que muestra la tarjeta principal</string>
     <string name="keepScreenOn">Mantener pantalla encendida</string>
     <string name="keepScreenOnDesc">Impide que la pantalla se apague</string>
     <string name="home">Pantalla de inicio</string>
@@ -97,10 +102,14 @@
     <string name="soundEnabled">Sonidos táctiles</string>
     <string name="soundEnabledDesc">Reproducir un clic al tocar</string>
     <string name="whatsNew">Novedades</string>
+    <string name="changelogLatest">Última</string>
+    <string name="changelogVersion">Versión %1$s</string>
     <string name="font">Fuente</string>
     <string name="fontSystem">Sistema</string>
     <string name="fontDesc">Tipografía usada en toda la aplicación</string>
     <string name="widgetTempLabel">Temperatura de la batería</string>
+    <string name="widgetHeroLabel">Tarjeta principal</string>
+    <string name="widgetHeroDesc">Lectura en directo con la tarjeta principal, en tu tema</string>
     <string name="versionLicenseLinks">Versión, licencia y enlaces</string>
     <string name="screenTime">Tiempo de pantalla encendida</string>
     <string name="screenTimeFormat">%1$s (%2$d%%)</string>

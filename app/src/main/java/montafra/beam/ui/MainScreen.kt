@@ -188,6 +188,9 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
     val showChargeLevel = remember { mutableStateOf(
         context.getSharedPreferences(settingsName, Context.MODE_PRIVATE).getBoolean("showChargeLevel", true)
     ) }
+    val heroUnit = remember { mutableStateOf(
+        context.getSharedPreferences(settingsName, Context.MODE_PRIVATE).heroUnit()
+    ) }
     val fontKey = remember { mutableStateOf(
         context.getSharedPreferences(settingsName, Context.MODE_PRIVATE).getString("fontFamily", defaultFontKey) ?: defaultFontKey
     ) }
@@ -198,6 +201,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
                 "heroBacklight" -> heroBacklight.value = p.getBoolean(key, true)
                 "keepScreenOn" -> keepScreenOn.value = p.getBoolean(key, false)
                 "showChargeLevel" -> showChargeLevel.value = p.getBoolean(key, true)
+                "heroUnit" -> heroUnit.value = p.heroUnit()
                 "fontFamily" -> fontKey.value = p.getString(key, defaultFontKey) ?: defaultFontKey
             }
         }
@@ -245,16 +249,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
         }
     }
 
-    val noiseBitmap = remember {
-        val sz = 256
-        val bmp = android.graphics.Bitmap.createBitmap(sz, sz, android.graphics.Bitmap.Config.ARGB_8888)
-        val rng = java.util.Random(42L)
-        val px = IntArray(sz * sz) {
-            android.graphics.Color.argb(rng.nextInt(55).coerceIn(0, 255), 255, 255, 255)
-        }
-        bmp.setPixels(px, 0, sz, 0, 0, sz, sz)
-        bmp
-    }
+    val noiseBitmap = remember { homeGrainBitmap() }
 
     val grainBrush = remember(noiseBitmap) {
         ShaderBrush(
@@ -418,7 +413,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
     ) {
         if (!isOled) {
             Canvas(Modifier.fillMaxSize()) {
-                drawRect(brush = grainBrush, alpha = 22f / 255f)
+                drawRect(brush = grainBrush, alpha = homeGrainAlpha / 255f)
             }
         }
 
@@ -618,7 +613,7 @@ fun MainScreen(navController: BeamNavController, vm: BatteryViewModel = viewMode
                                 )
                             }
                             HeroCard(
-                                data, showChargeLevel.value, fontKey.value, boltShown,
+                                data, heroUnit.value, showChargeLevel.value, fontKey.value, boltShown,
                                 onPop = flareHero,
                                 onHoldingChange = { heroHolding = it },
                             ) {
@@ -781,6 +776,7 @@ private fun Modifier.surgeBump(lift: Dp = 8.dp, kick: () -> Float): Modifier = g
 @Composable
 private fun HeroCard(
     data: BatteryData,
+    heroUnit: HeroUnit,
     showChargeLevel: Boolean,
     fontKey: String,
     boltVisible: Boolean,
@@ -1177,17 +1173,19 @@ private fun HeroCard(
                     },
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // The number animates on each new reading; the unit beside it stays put.
+                val (number, unit) = heroUnit.split(heroUnit.reading(data))
                 AnimatedContent(
-                    targetState = data.power.removeSuffix("W"),
+                    targetState = number,
                     transitionSpec = {
                         (fadeIn(tween(300)) + scaleIn(tween(300), initialScale = 0.94f))
                             .togetherWith(fadeOut(tween(200)))
                     },
-                    label = "power-value",
+                    label = "hero-value",
                 ) { value ->
                     HeroText(value, heroStyle, onSurface, outlinePx)
                 }
-                HeroText("W", heroStyle, onSurface, outlinePx)
+                HeroText(unit, heroStyle, onSurface, outlinePx)
             }
             }
             if (showChargeLevel) {

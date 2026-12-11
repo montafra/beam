@@ -1,0 +1,8 @@
+2.6
+• Aggiunto il selettore dell'unità della scheda principale nelle impostazioni della schermata Home
+• Aggiunto un nuovo widget con lo stesso aspetto della scheda principale della home
+• L'icona dell'app ora segue il tema Material You del sistema (Android 12+)
+• «Novità» ora mostra ogni aggiornamento in una propria scheda espandibile, con il più recente già aperto
+• Aggiunto il font Geist Mono
+• Rimosso Ubuntu Sans Mono (ora JetBrains Mono)
+• Licenze open source nelle info dell'app

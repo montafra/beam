@@ -1,0 +1,8 @@
+2.6
+• Einheitenauswahl für die Hero-Karte in den Startbildschirm-Einstellungen hinzugefügt
+• Neues Widget im Stil der Hero-Karte vom Startbildschirm
+• App-Symbol folgt jetzt dem Material-You-Design des Systems (Android 12+)
+• „Neuigkeiten“ zeigt jetzt jedes Update in einer eigenen ausklappbaren Karte, das neueste ist geöffnet
+• Schriftart Geist Mono hinzugefügt
+• Schriftart Ubuntu Sans Mono entfernt (wechselt zu JetBrains Mono)
+• App-Info zeigt jetzt die Open-Source-Lizenzen

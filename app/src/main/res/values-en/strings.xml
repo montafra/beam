@@ -68,6 +68,9 @@
     <string name="languageDesc">Set the app\'s language</string>
     <string name="languageSystemDefault">System default</string>
     <string name="changelog">Changelog</string>
+    <string name="openSourceLicenses">Open-source licenses</string>
+    <string name="licensesFonts">Fonts</string>
+    <string name="licensesLibraries">Libraries</string>
     <string name="issueTracker">Issue tracker</string>
     <string name="appDescription">Live battery metrics pinned to your status bar</string>
     <string name="interfaceSection">Interface</string>
@@ -80,6 +83,8 @@
     <string name="heroBacklight">Hero Backlight</string>
     <string name="heroBacklightDesc">Animated glow effect</string>
     <string name="heroChargeLevelDesc">Show the charge level</string>
+    <string name="heroUnit">Hero Unit</string>
+    <string name="heroUnitDesc">Reading shown on the hero card</string>
     <string name="keepScreenOn">Keep Screen On</string>
     <string name="keepScreenOnDesc">Prevent the screen from sleeping</string>
     <string name="home">Home screen</string>
@@ -96,12 +101,16 @@
     <string name="soundEnabled">Tap Sounds</string>
     <string name="soundEnabledDesc">Play a click sound on tap</string>
     <string name="whatsNew">What\'s New</string>
+    <string name="changelogLatest">Latest</string>
+    <string name="changelogVersion">Version %1$s</string>
     <string name="font">Font</string>
     <string name="fontSystem">System</string>
     <string name="fontDesc">Typeface used throughout the app</string>
     <string name="outlinedCards">Outlined Cards</string>
     <string name="outlinedCardsDesc">Show cards with a border instead of a filled background</string>
     <string name="widgetTempLabel">Battery Temperature</string>
+    <string name="widgetHeroLabel">Hero Card</string>
+    <string name="widgetHeroDesc">Live reading on the home hero card, in your theme</string>
     <string name="versionLicenseLinks">Version, license &amp; links</string>
     <string name="privacyStatement">No ads · No tracking · No data collection</string>
     <string name="byAuthor">by %1$s</string>
